@@ -147,21 +147,21 @@ public class ThemeSet {
               case ColorId.headerBackground:
                 return 0xff000000;
               case ColorId.filling:
-                return 0xff0c1517;
+                return 0xff0b1621;
               case ColorId.fillingPressed:
-                return 0xff17282b;
+                return 0xff172c40;
               case ColorId.separator:
-                return 0xff203638;
+                return 0xff233e54;
               case ColorId.togglerActiveBackground:
-                return 0xff164641;
+                return 0xff194963;
               case ColorId.togglerInactiveBackground:
-                return 0xff203033;
+                return 0xff223447;
               case ColorId.togglerInactive:
-                return 0xff819497;
+                return 0xff91a9bc;
               case ColorId.overlayFilling:
-                return 0xe6101e21;
+                return 0xe6102031;
               case ColorId.bubbleOut_inlineOutline:
-                return 0x8858e8d7;
+                return 0x8879d9ff;
               case ColorId.togglerActive:
               case ColorId.bubbleOut_inlineText:
               case ColorId.bubbleOut_inlineIcon:
@@ -170,9 +170,9 @@ public class ThemeSet {
               case ColorId.chatSendButton:
               case ColorId.checkActive:
               case ColorId.textLink:
-                return 0xff58e8d7;
+                return 0xff79d9ff;
               case ColorId.checkContent:
-                return 0xff062322;
+                return 0xff071e30;
               default:
                 return base.getColor(colorId);
             }
