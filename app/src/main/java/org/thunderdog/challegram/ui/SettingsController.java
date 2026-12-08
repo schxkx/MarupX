@@ -1286,6 +1286,18 @@ public class SettingsController extends ViewController<Void> implements
         panel.addView(entry);
       }
     }
+    if (category < 0) {
+      android.widget.Button plugins = new android.widget.Button(ctx);
+      plugins.setText("Plugin Center  ›");
+      plugins.setAllCaps(false);
+      plugins.setTextColor(0xff32fce2);
+      MarupXLoginArtwork.styleField(plugins);
+      plugins.setOnClickListener(v -> {
+        dialog.dismiss();
+        MarupXPluginCenter.show(ctx, () -> showMarupXSettings(view, -1));
+      });
+      panel.addView(plugins);
+    }
     for (int index = 0; index < labels.length; index++) {
       if (category < 0 || categoryIds[index] != category) continue;
       final int option = index;
