@@ -1377,6 +1377,23 @@ public class SettingsController extends ViewController<Void> implements
       android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(density * 0.5f))));
   }
 
+  private static void showMarupXMenuPreferences (android.content.Context ctx, Runnable refresh) {
+    android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_menu_ui", android.content.Context.MODE_PRIVATE);
+    String[] labels = {"AMOLED black menu", "Compact menu rows", "Larger menu text", "Sort categories alphabetically"};
+    String[] keys = {"amoled", "compact", "large_text", "alphabetical"};
+    boolean[] values = new boolean[keys.length];
+    for (int i = 0; i < keys.length; i++) values[i] = prefs.getBoolean(keys[i], i == 1);
+    new android.app.AlertDialog.Builder(ctx).setTitle("Menu appearance")
+      .setMultiChoiceItems(labels, values, (d, which, checked) -> values[which] = checked)
+      .setNegativeButton("Cancel", null)
+      .setPositiveButton("Apply", (d, w) -> {
+        android.content.SharedPreferences.Editor editor = prefs.edit();
+        for (int i = 0; i < keys.length; i++) editor.putBoolean(keys[i], values[i]);
+        editor.apply();
+        refresh.run();
+      }).show();
+  }
+
   private void showMarupXSettings (View view, int category) {
     final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums", "Message Box Buttons", "Backup & Restore"};
     final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 10, 1, 9, 9};
@@ -1384,13 +1401,16 @@ public class SettingsController extends ViewController<Void> implements
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     final float density = ctx.getResources().getDisplayMetrics().density;
     final int pad = Math.round(14f * density);
+    final android.content.SharedPreferences menuPrefs = ctx.getSharedPreferences("marupx_menu_ui", android.content.Context.MODE_PRIVATE);
+    final boolean compactMenu = menuPrefs.getBoolean("compact", true);
+    final boolean largeMenuText = menuPrefs.getBoolean("large_text", false);
     android.app.Dialog dialog = new android.app.Dialog(ctx);
     android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
     android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
     panel.setOrientation(android.widget.LinearLayout.VERTICAL);
     panel.setPadding(pad, pad, pad, pad);
     android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
-    surface.setColor(0xff101416);
+    surface.setColor(menuPrefs.getBoolean("amoled", false) ? 0xff000000 : 0xff101416);
     surface.setCornerRadius(14f * density);
     scroll.setBackground(surface);
     scroll.setFillViewport(true);
@@ -1457,7 +1477,22 @@ public class SettingsController extends ViewController<Void> implements
       });
       panel.addView(search);
       addMarupXMenuDivider(panel, density);
-      for (int index = 0; index < categories.length; index++) {
+      android.widget.Button menuAppearance = new android.widget.Button(ctx);
+      menuAppearance.setText("Menu appearance  ›");
+      menuAppearance.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(menuAppearance, density);
+      menuAppearance.setOnClickListener(v -> showMarupXMenuPreferences(ctx, () -> {
+        dialog.dismiss();
+        showMarupXSettings(view, -1);
+      }));
+      panel.addView(menuAppearance);
+      addMarupXMenuDivider(panel, density);
+      java.util.ArrayList<Integer> menuOrder = new java.util.ArrayList<>();
+      for (int i = 0; i < categories.length; i++) menuOrder.add(i);
+      if (menuPrefs.getBoolean("alphabetical", false)) {
+        java.util.Collections.sort(menuOrder, (left, right) -> categories[left].compareToIgnoreCase(categories[right]));
+      }
+      for (int index : menuOrder) {
         final int destination = index;
         android.widget.Button entry = new android.widget.Button(ctx);
         entry.setText(categories[index] + "  ›");
@@ -1724,6 +1759,16 @@ public class SettingsController extends ViewController<Void> implements
     footer.setTextSize(12f);
     footer.setPadding(0, pad, 0, 0);
     panel.addView(footer);
+    for (int i = 0; i < panel.getChildCount(); i++) {
+      android.view.View child = panel.getChildAt(i);
+      if (child instanceof android.widget.Button) {
+        android.widget.Button control = (android.widget.Button) child;
+        int height = Math.round((compactMenu ? 48f : 56f) * density);
+        control.setMinHeight(height);
+        control.setMinimumHeight(height);
+        control.setTextSize(largeMenuText ? 17f : 15f);
+      }
+    }
     dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
     dialog.setContentView(scroll);
     if (category >= 0) dialog.setOnCancelListener(d -> showMarupXSettings(view, -1));
