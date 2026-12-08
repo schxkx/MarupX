@@ -363,6 +363,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
     countryView.getEditText().setNextFocusDownId(R.id.login_code);
     countryView.setTextListener(this);
     countryView.setFocusListener(this);
+    if (mode == MODE_LOGIN) MarupXLoginArtwork.styleField(countryWrap);
     countryWrap.addView(countryView);
 
     contentView.addView(countryWrap);
@@ -548,6 +549,7 @@ public class PhoneController extends EditBaseController<Void> implements Setting
         }
         numberView.setTextListener(PhoneController.this);
         numberWrap.addView(numberView);
+        if (mode == MODE_LOGIN) MarupXLoginArtwork.styleField(numberWrap);
 
         if (!StringUtils.isEmpty(selectedCallingCode) || !StringUtils.isEmpty(enteredPhoneNumber)) {
           codeView.setText(!StringUtils.isEmpty(selectedCallingCode) ? selectedCallingCode : "");
