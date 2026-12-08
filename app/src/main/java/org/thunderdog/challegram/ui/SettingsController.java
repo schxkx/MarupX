@@ -1231,7 +1231,11 @@ public class SettingsController extends ViewController<Void> implements
     boolean enabled = prefs.getBoolean("chat_preview_privacy", true);
     new android.app.AlertDialog.Builder(ctx)
       .setTitle("MarupX Settings")
-      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)"}, new boolean[] {enabled}, (dialog, which, checked) -> {
+      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)", "Ghost Mode: hide typing"}, new boolean[] {enabled, prefs.getBoolean("ghost_hide_typing", false)}, (dialog, which, checked) -> {
+        if (which == 1) {
+          prefs.edit().putBoolean("ghost_hide_typing", checked).apply();
+          return;
+        }
         prefs.edit().putBoolean("chat_preview_privacy", checked).apply();
         if (android.os.Build.VERSION.SDK_INT >= 33 && context instanceof android.app.Activity) {
           ((android.app.Activity) context).setRecentsScreenshotEnabled(!checked);
