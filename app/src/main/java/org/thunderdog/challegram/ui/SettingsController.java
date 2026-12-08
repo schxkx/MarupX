@@ -1259,7 +1259,7 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
@@ -1273,6 +1273,16 @@ public class SettingsController extends ViewController<Void> implements
         section.setText(label);
         section.setTextSize(14f);
         section.setTextColor(0xff79d9ff);
+        section.setPadding(0, pad, 0, 0);
+        panel.addView(section);
+      }
+      String group = index == 0 ? "Privacy" : index == 4 ? "Performance" : index == 5 ? "Profile" : index == 7 ? "Chat & translation" : index == 13 ? "Media" : index == 16 ? "Appearance" : null;
+      if (group != null) {
+        android.widget.TextView section = new android.widget.TextView(ctx);
+        section.setText(group);
+        section.setTextSize(14f);
+        section.setTextColor(0xff79d9ff);
+        section.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         section.setPadding(0, pad, 0, 0);
         panel.addView(section);
       }
@@ -1290,6 +1300,14 @@ public class SettingsController extends ViewController<Void> implements
         case 6: toggle.setChecked(Settings.instance().needHidePhoneNumber()); break;
         case 7: toggle.setChecked(Settings.instance().needUseQuickTranslation()); break;
         case 8: toggle.setChecked(Settings.instance().useBigEmoji()); break;
+        case 9: toggle.setChecked(Settings.instance().needAutoplayGIFs()); break;
+        case 10: toggle.setChecked(Settings.instance().needSendByEnter()); break;
+        case 11: toggle.setChecked(Settings.instance().needHideChatKeyboardOnScroll()); break;
+        case 12: toggle.setChecked(Settings.instance().needPreviewChatOnHold()); break;
+        case 13: toggle.setChecked(Settings.instance().needGroupMedia()); break;
+        case 14: toggle.setChecked(Settings.instance().rememberAlbumSetting()); break;
+        case 15: toggle.setChecked(Settings.instance().needSeparateMediaTab()); break;
+        case 16: toggle.setChecked(Settings.instance().needChatFontSizeScaling()); break;
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -1309,6 +1327,22 @@ public class SettingsController extends ViewController<Void> implements
           Settings.instance().setUseQuickTranslation(checked);
         } else if (option == 8) {
           Settings.instance().setUseBigEmoji(checked);
+        } else if (option == 9) {
+          Settings.instance().setAutoplayGIFs(checked);
+        } else if (option == 10) {
+          Settings.instance().setNeedSendByEnter(checked);
+        } else if (option == 11) {
+          Settings.instance().setNeedHideChatKeyboardOnScroll(checked);
+        } else if (option == 12) {
+          Settings.instance().setNeedPreviewChatsOnHold(checked);
+        } else if (option == 13) {
+          Settings.instance().setNeedGroupMedia(checked);
+        } else if (option == 14) {
+          Settings.instance().setRememberAlbumSetting(checked);
+        } else if (option == 15) {
+          Settings.instance().setNeedSeparateMediaTab(checked);
+        } else if (option == 16) {
+          Settings.instance().setNeedChatFontSizeScaling(checked);
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();
