@@ -7522,7 +7522,7 @@ public class Settings {
   }
 
   public boolean showPeerIds () {
-    return isExperimentEnabled(EXPERIMENT_FLAG_SHOW_PEER_IDS);
+    return org.thunderdog.challegram.tool.UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE).getBoolean("show_peer_ids", isExperimentEnabled(EXPERIMENT_FLAG_SHOW_PEER_IDS));
   }
 
   @Nullable
