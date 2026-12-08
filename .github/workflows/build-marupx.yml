@@ -1,0 +1,34 @@
+name: MarupX Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout MarupX
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          lfs: true
+          fetch-depth: 0
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Setup Rust
+        run: bash scripts/setup-rust.sh
+
+      - name: Validate source
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:validateGitSetup
