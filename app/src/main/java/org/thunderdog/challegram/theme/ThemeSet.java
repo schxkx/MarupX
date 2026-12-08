@@ -108,7 +108,24 @@ public class ThemeSet {
       case ThemeId.NIGHT_BLUE:
         return new ThemeNightBlue();
       case ThemeId.NIGHT_BLACK:
-        return new ThemeNightBlack() {
+        return new ThemeDelegate() {
+          private final ThemeDelegate base = new ThemeNightBlack();
+
+          @Override
+          public int getId () {
+            return base.getId();
+          }
+
+          @Override
+          public String getDefaultWallpaper () {
+            return base.getDefaultWallpaper();
+          }
+
+          @Override
+          public float getProperty (@PropertyId int propertyId) {
+            return base.getProperty(propertyId);
+          }
+
           @Override
           public int getColor (@ColorId int colorId) {
             switch (colorId) {
@@ -130,7 +147,7 @@ public class ThemeSet {
               case ColorId.checkContent:
                 return 0xff062322;
               default:
-                return super.getColor(colorId);
+                return base.getColor(colorId);
             }
           }
         };
