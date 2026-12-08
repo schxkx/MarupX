@@ -123,7 +123,21 @@ public class ThemeSet {
 
           @Override
           public float getProperty (@PropertyId int propertyId) {
-            return base.getProperty(propertyId);
+            switch (propertyId) {
+              case PropertyId.BUBBLE_CORNER:
+                return 18f;
+              case PropertyId.BUBBLE_CORNER_MERGED:
+                return 8f;
+              case PropertyId.BUBBLE_DATE_CORNER:
+              case PropertyId.DATE_CORNER:
+                return 16f;
+              case PropertyId.BUBBLE_OUTLINE:
+                return 1f;
+              case PropertyId.BUBBLE_OUTLINE_SIZE:
+                return 1f;
+              default:
+                return base.getProperty(propertyId);
+            }
           }
 
           @Override
