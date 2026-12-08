@@ -1238,6 +1238,11 @@ public class SettingsController extends ViewController<Void> implements
         }
       })
       .setNeutralButton("Theme Editor", (dialog, which) -> navigateTo(new SettingsThemeController(context, tdlib)))
+      .setNegativeButton("Interface options", (dialog, which) -> {
+        SettingsThemeController c = new SettingsThemeController(context, tdlib);
+        c.setArguments(new SettingsThemeController.Args(SettingsThemeController.MODE_INTERFACE_OPTIONS));
+        navigateTo(c);
+      })
       .setPositiveButton("Done", null)
       .show();
   }
