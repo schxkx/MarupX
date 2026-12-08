@@ -481,6 +481,13 @@ public class SettingsController extends ViewController<Void> implements
     this.adapter = new SettingsAdapter(this) {
       @Override
       public void setValuedSetting (ListItem item, SettingView view, boolean isUpdate) {
+        // Keep the existing setting row, hit target and click handling.
+        if (item.getViewType() == ListItem.TYPE_SETTING ||
+            item.getViewType() == ListItem.TYPE_INFO_SETTING ||
+            item.getViewType() == ListItem.TYPE_INFO_MULTILINE ||
+            item.getViewType() == ListItem.TYPE_VALUED_SETTING_COMPACT) {
+          MarupXLoginArtwork.styleProfileRow(view);
+        }
         boolean hasError = false;
         boolean hasProblem = false;
         final int itemId = item.getId();
@@ -503,7 +510,7 @@ public class SettingsController extends ViewController<Void> implements
         } else if (itemId == R.id.btn_devices) {
           hasError = sessions != null && sessions.incompleteLoginAttempts.length > 0;
         }
-        view.setIconColorId(hasProblem ? ColorId.iconNegative : ColorId.NONE);
+        view.setIconColorId(hasProblem ? ColorId.iconNegative : ColorId.textLink);
         view.setUnreadCounter(hasError ? Tdlib.CHAT_FAILED : 0, false, isUpdate);
         if (itemId == R.id.btn_sourceCode) {
           PullRequest specificPullRequest = (PullRequest) item.getData();
