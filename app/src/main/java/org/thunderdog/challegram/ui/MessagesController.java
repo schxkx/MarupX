@@ -10970,6 +10970,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
     if (set && action == TdApi.ChatActionTyping.CONSTRUCTOR &&
         UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
           .getBoolean("ghost_hide_typing", false)) {
+      // Cancel any previously transmitted typing activity instead of renewing it.
+      if (actions != null && actions.get(action, 0) != 0) {
+        setChatAction(action, false, false);
+      }
       return;
     }
     if (chat == null) {
