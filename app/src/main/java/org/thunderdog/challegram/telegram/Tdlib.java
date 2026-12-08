@@ -6713,6 +6713,13 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   public boolean suppressMarupXReadReceipt (long chatId) {
     TdApi.Chat chat = chat(chatId);
     if (chat == null || chat.type == null || chat.hasProtectedContent) return false;
+    int kind = chat.type.getConstructor();
+    if (kind != TdApi.ChatTypePrivate.CONSTRUCTOR && kind != TdApi.ChatTypeBasicGroup.CONSTRUCTOR && kind != TdApi.ChatTypeSupergroup.CONSTRUCTOR) return false;
+    long owner = myUserId();
+    android.content.SharedPreferences prefs = UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
+    boolean perChat = owner > 0 && UI.getContext().getSharedPreferences("marupx_ghost_chats_v1", android.content.Context.MODE_PRIVATE)
+      .getBoolean(MarupXGhostPolicy.chatKey(owner, chatId), false);
+    if (MarupXGhostPolicy.suppress(true, prefs.getBoolean("ghost_tile_reads", false), perChat, false)) return true;
     switch (chat.type.getConstructor()) {
       case TdApi.ChatTypePrivate.CONSTRUCTOR:
         return marupxGhostOption("ghost_hide_reads");

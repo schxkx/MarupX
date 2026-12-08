@@ -4627,6 +4627,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   private static final int MARUPX_DETAILS = View.generateViewId();
   private static final int MARUPX_BOOKMARK = View.generateViewId();
   private static final int MARUPX_CHAT_NOTE = View.generateViewId();
+  private static final int MARUPX_CHAT_GHOST = View.generateViewId();
   private static final int MARUPX_READ_UNTIL = View.generateViewId();
   private static final int MARUPX_REUSE_DRAFT = View.generateViewId();
   private static final int MARUPX_COPY_IDS = View.generateViewId();
@@ -4746,6 +4747,9 @@ public class MessagesController extends ViewController<MessagesController.Argume
       if (marupxChatNotesAllowed(source) && marupxMessageOption("message_local_notes", true) &&
           !msg.isSponsoredMessage() && !msg.isFailed() && !msg.isScheduled()) {
         newIds.add(MARUPX_CHAT_NOTE); newOptions.add("Local chat note"); newIcons.add(R.drawable.baseline_info_24);
+      }
+      if (marupxChatNotesAllowed(source) && !msg.isScheduled() && !msg.isFailed() && !msg.isSponsoredMessage()) {
+        newIds.add(MARUPX_CHAT_GHOST); newOptions.add("Ghost reads for this chat (risk)"); newIcons.add(R.drawable.baseline_info_24);
       }
       TdApi.Message selectedDetails = msg.getNewestMessage();
       if (selectedDetails != null && !msg.isScheduled() && !msg.isFailed() && !msg.isSponsoredMessage() &&
@@ -5792,6 +5796,18 @@ public class MessagesController extends ViewController<MessagesController.Argume
             Keyboard.show(inputView);
           }
         }
+        return true;
+      } else if (id == MARUPX_CHAT_GHOST) {
+        final long chatId = selectedMessage.getChatId(), owner = tdlib.myUserId();
+        if (!marupxChatNotesAllowed(tdlib.chat(chatId))) return true;
+        android.content.SharedPreferences local = context.getSharedPreferences("marupx_ghost_chats_v1", android.content.Context.MODE_PRIVATE);
+        final String key = org.thunderdog.challegram.telegram.MarupXGhostPolicy.chatKey(owner, chatId);
+        final boolean next = !local.getBoolean(key, false);
+        new android.app.AlertDialog.Builder(context).setTitle("Ghost reads for this chat (risk)")
+          .setMessage(next ? "Suppress automatic read requests in this chat. Other read paths or sessions may still send receipts." : "Remove this local override. Global Ghost settings and the quick tile still apply.")
+          .setNegativeButton("Cancel",null).setPositiveButton(next ? "Enable" : "Disable",(d,w)-> {
+            if (owner == tdlib.myUserId() && marupxChatNotesAllowed(tdlib.chat(chatId))) local.edit().putBoolean(key,next).apply();
+          }).show();
         return true;
       } else if (id == MARUPX_CHAT_NOTE) {
         if (marupxMessageOption("message_local_notes", true) && !selectedMessage.isSponsoredMessage() &&

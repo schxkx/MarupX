@@ -207,6 +207,8 @@ final class MarupXPluginCenter {
     panel.addView(text(context, "Local API 1 · JSON manifests · Experimental JavaScript on latest builds", 13));
     button(context, panel, "Import plugin JSON", () -> importText(context, tdlib, dialog, back, null));
     button(context, panel, "Create plugin / example", () -> importText(context, tdlib, dialog, back, EXAMPLE));
+    button(context, panel, "Online Plugin Marketplace (risk)", () ->
+      MarupXOnlineCatalog.open(context, json -> { if (dialog.isShowing()) importText(context, tdlib, dialog, back, json); }));
     button(context, panel, "Plugin Catalog (offline)", () -> {
       final String[] entries = {"{\"api\":1,\"id\":\"catalog.hello\",\"name\":\"Hello MarupX\",\"button\":\"Show greeting\",\"action\":\"show_text\",\"text\":\"Welcome to MarupX!\"}",
         "{\"api\":1,\"id\":\"catalog.silent\",\"name\":\"Silent Send\",\"button\":\"Change silent send\",\"action\":\"toggle_silent_send\",\"text\":\"\"}",

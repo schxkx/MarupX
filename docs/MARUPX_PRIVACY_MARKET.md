@@ -1,0 +1,2 @@
+# Privacy and catalog extension
+Per-account/chat automatic read suppression (risk), Android 7+ quick tile for eligible automatic reads (risk); existing scope flags remain additive. No secret/protected chats, no claim of total invisibility. Online catalog fetch explicitly requested by user over HTTPS from public project; review JSON and install disabled. No signature trust chain or auto update. Local filter policy class included but no rendering/UI integration. PIN/biometric locking of normal chats still open. Android and device tests pending.
