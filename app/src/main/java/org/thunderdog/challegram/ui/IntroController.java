@@ -907,6 +907,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
 
     FrameLayoutFix contentView = new FrameLayoutFix(context);
     ViewSupport.setThemedBackground(contentView, ColorId.filling, this);
+    MarupXLoginArtwork.apply(contentView);
     contentView.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
     // UI.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
