@@ -10968,7 +10968,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
   public void setChatAction (@TdApi.ChatAction.Constructors int action, boolean set, boolean force) {
     if (set && action == TdApi.ChatActionTyping.CONSTRUCTOR &&
-        getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
+        UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
           .getBoolean("ghost_hide_typing", false)) {
       return;
     }
