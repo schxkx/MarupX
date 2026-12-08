@@ -133,6 +133,12 @@ public class MainActivity extends BaseActivity implements GlobalAccountListener,
   public void onCreate (Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
 
+    // MarupX: prevent sensitive chat content from appearing in Android Recents.
+    if (Build.VERSION.SDK_INT >= 33) {
+      setRecentsScreenshotEnabled(!getSharedPreferences("marupx_settings", MODE_PRIVATE)
+        .getBoolean("chat_preview_privacy", true));
+    }
+
     Log.i("MainActivity.onCreate");
 
     handler = new Handler(Looper.getMainLooper());
