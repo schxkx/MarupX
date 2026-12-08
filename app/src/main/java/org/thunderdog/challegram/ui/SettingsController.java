@@ -1272,6 +1272,84 @@ public class SettingsController extends ViewController<Void> implements
     }).setNegativeButton("Close", null).show();
   }
 
+  // Back up only explicit booleans; never accounts, sessions, messages, notes or scripts.
+  private static final String[] MARUPX_BACKUP_KEYS = {
+    "chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads",
+    "silent_send_default", "hide_reaction_shortcut", "ghost_hide_reads_groups", "ghost_hide_reads_channels",
+    "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools",
+    "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit",
+    "message_details", "message_bookmarks", "composer_hide_camera", "composer_hide_scheduled",
+    "composer_hide_bot_commands", "message_hide_thread", "message_hide_stats", "message_hide_sticker_set",
+    "message_hide_download", "message_local_notes", "message_read_until", "message_repeat_draft", "message_copy_ids"
+  };
+
+  private void showMarupXBackup (View view, android.app.Dialog parent, boolean importing) {
+    android.content.Context ctx = view.getContext();
+    android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
+    android.widget.EditText input = new android.widget.EditText(ctx);
+    input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+    input.setMinLines(6);
+    input.setMaxLines(12);
+    input.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(8192)});
+    if (!importing) {
+      try {
+        org.json.JSONObject data = new org.json.JSONObject();
+        java.util.Map<String,?> all = prefs.getAll();
+        for (String key : MARUPX_BACKUP_KEYS) {
+          Object value = all.get(key);
+          if (value instanceof Boolean) data.put(key, value);
+        }
+        String raw = new org.json.JSONObject().put("version",1).put("preferences",data).toString(2);
+        input.setText(raw);
+        input.setFocusable(false);
+        new android.app.AlertDialog.Builder(ctx).setTitle("Export MarupX preferences")
+          .setMessage("Only local MarupX preferences. Native Telegram X settings, account data, messages, notes and plugins are excluded.")
+          .setView(input).setNegativeButton("Close",null)
+          .setPositiveButton("Copy", (d,w) -> UI.copyText(raw, R.string.CopiedText)).show();
+      } catch (org.json.JSONException e) {
+        android.widget.Toast.makeText(ctx, "Could not export settings.", android.widget.Toast.LENGTH_SHORT).show();
+      }
+      return;
+    }
+    input.setHint("Paste MarupX preferences JSON");
+    android.app.AlertDialog editor = new android.app.AlertDialog.Builder(ctx).setTitle("Import preferences")
+      .setMessage("Only explicitly supported boolean preferences are accepted. Existing values not included remain unchanged.")
+      .setView(input).setNegativeButton("Cancel",null).setPositiveButton("Review",null).create();
+    editor.setOnShowListener(d -> editor.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+      try {
+        org.json.JSONObject root = new org.json.JSONObject(input.getText().toString());
+        if (!(root.opt("version") instanceof Integer) || root.optInt("version") != 1) throw new org.json.JSONException("Unsupported version.");
+        org.json.JSONObject data = root.getJSONObject("preferences");
+        java.util.HashSet<String> allowed = new java.util.HashSet<>(java.util.Arrays.asList(MARUPX_BACKUP_KEYS));
+        final java.util.LinkedHashMap<String,Boolean> updates = new java.util.LinkedHashMap<>();
+        java.util.Iterator<String> names = data.keys();
+        while (names.hasNext()) {
+          String key = names.next();
+          Object value = data.get(key);
+          if (!allowed.contains(key) || !(value instanceof Boolean)) throw new org.json.JSONException("Invalid preference: " + key);
+          updates.put(key, (Boolean)value);
+        }
+        if (updates.isEmpty()) throw new org.json.JSONException("No preferences in backup.");
+        StringBuilder review = new StringBuilder();
+        for (java.util.Map.Entry<String,Boolean> e : updates.entrySet()) review.append(e.getKey()).append(" = ").append(e.getValue()).append('\n');
+        new android.app.AlertDialog.Builder(ctx).setTitle("Apply " + updates.size() + " preferences? (risk)")
+          .setMessage("Privacy preferences may change. Review:\n\n" + review)
+          .setNegativeButton("Cancel",null).setPositiveButton("Apply", (confirm,w) -> {
+            android.content.SharedPreferences.Editor writer = prefs.edit();
+            for (java.util.Map.Entry<String,Boolean> e : updates.entrySet()) writer.putBoolean(e.getKey(),e.getValue());
+            writer.apply();
+            if (updates.containsKey("ghost_hide_online")) tdlib.refreshMarupXOnline();
+            if (updates.containsKey("chat_preview_privacy") && android.os.Build.VERSION.SDK_INT >= 33 && context instanceof android.app.Activity)
+              ((android.app.Activity) context).setRecentsScreenshotEnabled(!updates.get("chat_preview_privacy"));
+            editor.dismiss();
+            parent.dismiss();
+            showMarupXSettings(view,12);
+          }).show();
+      } catch (org.json.JSONException e) { input.setError(e.getMessage()); }
+    }));
+    editor.show();
+  }
+
   private static final int MARUPX_SETTINGS_ID = View.generateViewId();
 
   private void showMarupXSettings (View view) {
@@ -1279,8 +1357,8 @@ public class SettingsController extends ViewController<Void> implements
   }
 
   private void showMarupXSettings (View view, int category) {
-    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums", "Message Box Buttons"};
-    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 10};
+    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums", "Message Box Buttons", "Backup & Restore"};
+    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 10, 1, 9, 9};
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     final float density = ctx.getResources().getDisplayMetrics().density;
@@ -1307,12 +1385,57 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress automatic reads · private chats", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages", "Suppress automatic reads · groups", "Suppress automatic reads · channels", "Select part of message text", "Hide Share action", "Hide Translate action", "Group profile & forum topic shortcuts", "Hide Reply action", "Hide Copy link action", "Hide Pin / Unpin action", "Hide Edit action", "Message details", "Local message bookmarks", "Hide camera shortcut", "Hide scheduled messages shortcut", "Hide bot commands shortcut", "Hide View replies / thread action", "Hide message statistics action", "Hide Open sticker set action", "Hide Save file / GIF action", "Enable local chat notes"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress automatic reads · private chats", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages", "Suppress automatic reads · groups", "Suppress automatic reads · channels", "Select part of message text", "Hide Share action", "Hide Translate action", "Group profile & forum topic shortcuts", "Hide Reply action", "Hide Copy link action", "Hide Pin / Unpin action", "Hide Edit action", "Message details", "Local message bookmarks", "Hide camera shortcut", "Hide scheduled messages shortcut", "Hide bot commands shortcut", "Hide View replies / thread action", "Hide message statistics action", "Hide Open sticker set action", "Hide Save file / GIF action", "Enable local chat notes", "Read up to selected message (risk)", "Reuse text as draft", "Copy message and chat IDs"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
       new int[] {0xff32fce2, 0xff829b99});
     if (category < 0) {
+      android.widget.Button search = new android.widget.Button(ctx);
+      search.setText("Search MarupX settings");
+      search.setAllCaps(false);
+      search.setTextColor(0xff32fce2);
+      MarupXLoginArtwork.styleField(search);
+      search.setOnClickListener(v -> {
+        android.widget.EditText query = new android.widget.EditText(ctx);
+        query.setSingleLine(true);
+        query.setHint("Search settings or categories");
+        new android.app.AlertDialog.Builder(ctx).setTitle("Search settings").setView(query)
+          .setNegativeButton("Cancel", null).setPositiveButton("Search", (d,w) -> {
+            String q = query.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
+            java.util.ArrayList<String> matches = new java.util.ArrayList<>();
+            java.util.ArrayList<Integer> destinations = new java.util.ArrayList<>();
+            for (int i = 0; i < categories.length; i++) {
+              if (categories[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                matches.add(categories[i]); destinations.add(i);
+              }
+            }
+            for (int i = 0; i < labels.length; i++) {
+              if (labels[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                matches.add(categories[categoryIds[i]] + " / " + labels[i]); destinations.add(categoryIds[i]);
+              }
+            }
+            String[] nativeNames = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center"};
+            int[] nativeDest = {4,4,4,7,9,-2};
+            for (int i = 0; i < nativeNames.length; i++) {
+              if (nativeNames[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                matches.add(nativeNames[i]); destinations.add(nativeDest[i]);
+              }
+            }
+            if (matches.isEmpty()) {
+              android.widget.Toast.makeText(ctx, "No matching settings.", android.widget.Toast.LENGTH_SHORT).show();
+              return;
+            }
+            new android.app.AlertDialog.Builder(ctx).setTitle("Search results")
+              .setItems(matches.toArray(new String[0]), (result, which) -> {
+                dialog.dismiss();
+                int dest = destinations.get(which);
+                if (dest == -2) MarupXPluginCenter.show(ctx, tdlib, () -> showMarupXSettings(view,-1));
+                else showMarupXSettings(view,dest);
+              }).setNegativeButton("Close",null).show();
+          }).show();
+      });
+      panel.addView(search);
       for (int index = 0; index < categories.length; index++) {
         final int destination = index;
         android.widget.Button entry = new android.widget.Button(ctx);
@@ -1396,6 +1519,9 @@ public class SettingsController extends ViewController<Void> implements
         case 45: toggle.setChecked(prefs.getBoolean("message_hide_sticker_set", false)); break;
         case 46: toggle.setChecked(prefs.getBoolean("message_hide_download", false)); break;
         case 47: toggle.setChecked(prefs.getBoolean("message_local_notes", true)); break;
+        case 48: toggle.setChecked(prefs.getBoolean("message_read_until", true)); break;
+        case 49: toggle.setChecked(prefs.getBoolean("message_repeat_draft", true)); break;
+        case 50: toggle.setChecked(prefs.getBoolean("message_copy_ids", true)); break;
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -1458,8 +1584,8 @@ public class SettingsController extends ViewController<Void> implements
           if (Settings.instance().needHqRoundVideos() != checked) {
             button.setChecked(Settings.instance().needHqRoundVideos());
           }
-        } else if (option >= 28 && option < 48) {
-          String[] extraKeys = {"ghost_hide_reads_groups", "ghost_hide_reads_channels", "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools", "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit", "message_details", "message_bookmarks", "composer_hide_camera", "composer_hide_scheduled", "composer_hide_bot_commands", "message_hide_thread", "message_hide_stats", "message_hide_sticker_set", "message_hide_download", "message_local_notes"};
+        } else if (option >= 28 && option < 51) {
+          String[] extraKeys = {"ghost_hide_reads_groups", "ghost_hide_reads_channels", "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools", "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit", "message_details", "message_bookmarks", "composer_hide_camera", "composer_hide_scheduled", "composer_hide_bot_commands", "message_hide_thread", "message_hide_stats", "message_hide_sticker_set", "message_hide_download", "message_local_notes", "message_read_until", "message_repeat_draft", "message_copy_ids"};
           prefs.edit().putBoolean(extraKeys[option - 28], checked).apply();
           if (option >= 40 && option <= 42) android.widget.Toast.makeText(ctx, "Reopen the chat to apply.", android.widget.Toast.LENGTH_SHORT).show();
         } else {
@@ -1504,6 +1630,19 @@ public class SettingsController extends ViewController<Void> implements
           if (button.isChecked() != marupxNativeFlag(nativeOption)) button.setChecked(marupxNativeFlag(nativeOption));
         });
         panel.addView(toggle);
+      }
+    }
+    if (category == 12) {
+      String[] backupActions = {"Export local MarupX preferences", "Import local MarupX preferences"};
+      for (int i = 0; i < backupActions.length; i++) {
+        final boolean importing = i == 1;
+        android.widget.Button action = new android.widget.Button(ctx);
+        action.setText(backupActions[i]);
+        action.setAllCaps(false);
+        action.setTextColor(0xff32fce2);
+        MarupXLoginArtwork.styleField(action);
+        action.setOnClickListener(v -> showMarupXBackup(view, dialog, importing));
+        panel.addView(action);
       }
     }
     android.widget.TextView notice = new android.widget.TextView(ctx);

@@ -4627,6 +4627,9 @@ public class MessagesController extends ViewController<MessagesController.Argume
   private static final int MARUPX_DETAILS = View.generateViewId();
   private static final int MARUPX_BOOKMARK = View.generateViewId();
   private static final int MARUPX_CHAT_NOTE = View.generateViewId();
+  private static final int MARUPX_READ_UNTIL = View.generateViewId();
+  private static final int MARUPX_REUSE_DRAFT = View.generateViewId();
+  private static final int MARUPX_COPY_IDS = View.generateViewId();
 
   private boolean marupxMessageOption (String key, boolean def) {
     return UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
@@ -4745,6 +4748,22 @@ public class MessagesController extends ViewController<MessagesController.Argume
         newIds.add(MARUPX_CHAT_NOTE); newOptions.add("Local chat note"); newIcons.add(R.drawable.baseline_info_24);
       }
       TdApi.Message selectedDetails = msg.getNewestMessage();
+      if (selectedDetails != null && !msg.isScheduled() && !msg.isFailed() && !msg.isSponsoredMessage() &&
+          marupxCanSelectText(msg) && selectedDetails.id > 0) {
+        if (marupxMessageOption("message_copy_ids", true)) {
+          newIds.add(MARUPX_COPY_IDS); newOptions.add("Copy message and chat IDs"); newIcons.add(R.drawable.baseline_content_copy_24);
+        }
+        if (marupxMessageOption("message_read_until", true) && source != null &&
+            source.unreadCount > 0 && selectedDetails.chatId == getChatId()) {
+          newIds.add(MARUPX_READ_UNTIL); newOptions.add("Read up to here (risk)"); newIcons.add(R.drawable.baseline_info_24);
+        }
+        TdApi.FormattedText original = marupxSelectionText(msg);
+        if (marupxMessageOption("message_repeat_draft", true) && copyAllowed && original != null &&
+            original.text != null && !original.text.isEmpty() && source != null &&
+            source.id == getChatId() && tdlib.canSendBasicMessage(source) && inputView != null && inputView.isEmpty() && editContext == null) {
+          newIds.add(MARUPX_REUSE_DRAFT); newOptions.add("Reuse text as draft"); newIcons.add(R.drawable.baseline_content_copy_24);
+        }
+      }
       if (selectedDetails != null && !msg.isScheduled() && !msg.isFailed() && !msg.isSponsoredMessage() && marupxCanSelectText(msg)) {
         if (marupxMessageOption("message_details", true)) {
           newIds.add(MARUPX_DETAILS); newOptions.add("Message details"); newIcons.add(R.drawable.baseline_info_24);
@@ -5748,7 +5767,33 @@ public class MessagesController extends ViewController<MessagesController.Argume
       if (selectedMessage == null) {
         return false;
       }
-      if (id == MARUPX_CHAT_NOTE) {
+      if (id == MARUPX_READ_UNTIL || id == MARUPX_REUSE_DRAFT || id == MARUPX_COPY_IDS) {
+        TdApi.Message selected = selectedMessage.getNewestMessage();
+        if (selected == null || selected.id <= 0 || selectedMessage.isScheduled() || selectedMessage.isFailed() ||
+            selectedMessage.isSponsoredMessage() || !marupxCanSelectText(selectedMessage)) return true;
+        if (id == MARUPX_COPY_IDS) {
+          if (marupxMessageOption("message_copy_ids", true))
+            UI.copyText("Chat ID: " + selected.chatId + "\nMessage ID: " + selected.id, R.string.CopiedText);
+        } else if (id == MARUPX_READ_UNTIL) {
+          TdApi.Chat source = tdlib.chat(selected.chatId);
+          if (!marupxMessageOption("message_read_until", true) || source == null || source.unreadCount <= 0 || selected.chatId != getChatId()) return true;
+          final long owner = tdlib.myUserId();
+          new android.app.AlertDialog.Builder(context).setTitle("Read up to here? (risk)")
+            .setMessage("This sends a real read request to Telegram even when Ghost Mode is active. The server may mark earlier messages read and others may see a read receipt.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Mark read",(d,w) -> {
+              if (owner <= 0 || owner != tdlib.myUserId() || selected.chatId != getChatId() || !marupxCanSelectText(selectedMessage)) return;
+              tdlib.send(new TdApi.ViewMessages(selected.chatId,new long[]{selected.id},new TdApi.MessageSourceChatHistory(),true),tdlib.typedOkHandler());
+            }).show();
+        } else if (marupxMessageOption("message_repeat_draft", true) && inputView != null && inputView.isEmpty() &&
+                   editContext == null && selected.chatId == getChatId() && tdlib.canSendBasicMessage(selected.chatId)) {
+          TdApi.FormattedText content = marupxSelectionText(selectedMessage);
+          if (content != null && content.text != null && !content.text.isEmpty()) {
+            inputView.setInput(TD.toCharSequence(content),true,true);
+            Keyboard.show(inputView);
+          }
+        }
+        return true;
+      } else if (id == MARUPX_CHAT_NOTE) {
         if (marupxMessageOption("message_local_notes", true) && !selectedMessage.isSponsoredMessage() &&
             !selectedMessage.isFailed() && !selectedMessage.isScheduled()) marupxEditChatNote(selectedMessage.getChatId());
         return true;

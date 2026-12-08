@@ -1,0 +1,3 @@
+# MarupX message tools and preference management
+
+Independent adaptations inspired by XGram and moeGramX Ghost, GPL-3.0-or-later. Explicit read-up-to action uses a server read request, marked (risk), with confirmation; Telegram decides actual read range. Reuse text only into an empty editable composer, no sending. Copy chat/message IDs. Secret/protected chats excluded. Search opens matching category. Clipboard JSON export/import covers only allowlisted MarupX boolean preferences, not native Telegram X settings, accounts, messages, notes, plugins, or credentials. Import reviews changes. Android compilation and device tests pending.
