@@ -6708,10 +6708,21 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     return UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE).getBoolean(key, false);
   }
 
+  // Scope behavior inspired by Entermage/moeGramX-ghost (GPLv3).
+  // Only the existing automatic readMessages path is intercepted.
   public boolean suppressMarupXReadReceipt (long chatId) {
-    if (!marupxGhostOption("ghost_hide_reads") || !ChatId.isPrivate(chatId)) return false;
     TdApi.Chat chat = chat(chatId);
-    return chat != null && !chat.hasProtectedContent;
+    if (chat == null || chat.type == null || chat.hasProtectedContent) return false;
+    switch (chat.type.getConstructor()) {
+      case TdApi.ChatTypePrivate.CONSTRUCTOR:
+        return marupxGhostOption("ghost_hide_reads");
+      case TdApi.ChatTypeBasicGroup.CONSTRUCTOR:
+        return marupxGhostOption("ghost_hide_reads_groups");
+      case TdApi.ChatTypeSupergroup.CONSTRUCTOR:
+        return marupxGhostOption(((TdApi.ChatTypeSupergroup) chat.type).isChannel ?
+          "ghost_hide_reads_channels" : "ghost_hide_reads_groups");
+      default: return false;
+    }
   }
 
   public void refreshMarupXOnline () {

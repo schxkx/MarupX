@@ -4620,8 +4620,111 @@ public class MessagesController extends ViewController<MessagesController.Argume
       .build();
   }
 
+  private static final int MARUPX_SELECT_TEXT = View.generateViewId();
+  private static final int MARUPX_GROUP_PROFILE = View.generateViewId();
+  private static final int MARUPX_FORUM_TOPIC = View.generateViewId();
+  private static final int MARUPX_DETAILS = View.generateViewId();
+  private static final int MARUPX_BOOKMARK = View.generateViewId();
+
+  private boolean marupxMessageOption (String key, boolean def) {
+    return UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
+      .getBoolean(key, def);
+  }
+
+  private boolean marupxCanSelectText (TGMessage message) {
+    TdApi.Chat source = tdlib.chat(message.getChatId());
+    return source != null && source.type != null && !source.hasProtectedContent &&
+      source.type.getConstructor() != TdApi.ChatTypeSecret.CONSTRUCTOR && message.canBeSaved();
+  }
+
+  private TdApi.FormattedText marupxSelectionText (TGMessage message) {
+    TdApi.Message selected = null;
+    if (message instanceof TGMessageMedia) {
+      selected = message.getMessage(((TGMessageMedia) message).getCaptionMessageId());
+    }
+    if (selected == null) selected = message.getNewestMessage();
+    return selected != null ? Td.textOrCaption(selected.content) : null;
+  }
+
+  private void marupxSelectText (TGMessage message) {
+    if (!marupxCanSelectText(message)) return;
+    TdApi.FormattedText content = marupxSelectionText(message);
+    if (content == null || content.text == null || content.text.isEmpty()) return;
+    android.widget.ScrollView scroll = new android.widget.ScrollView(context);
+    android.widget.TextView selection = new android.widget.TextView(context);
+    int pad = Math.round(20 * context.getResources().getDisplayMetrics().density);
+    selection.setPadding(pad, pad, pad, pad);
+    selection.setText(content.text);
+    selection.setTextSize(16);
+    selection.setTextIsSelectable(true);
+    scroll.addView(selection);
+    new android.app.AlertDialog.Builder(context).setTitle("Select message text")
+      .setView(scroll).setPositiveButton("Done", null).show();
+  }
+
   public void showMessageOptions (MessageContext messageContext, int[] ids, String[] options, int[] icons) {
     final TGMessage msg = messageContext.message;
+    // Independently adapted from feature behavior of PulsargramX and XGram.
+    final int[] menuIds;
+    final String[] menuOptions;
+    final int[] menuIcons;
+    if (ids != null && options != null && icons != null && ids.length == options.length && ids.length == icons.length) {
+      java.util.ArrayList<Integer> newIds = new java.util.ArrayList<>();
+      java.util.ArrayList<String> newOptions = new java.util.ArrayList<>();
+      java.util.ArrayList<Integer> newIcons = new java.util.ArrayList<>();
+      boolean copyAllowed = false;
+      for (int i = 0; i < ids.length; i++) {
+        if (ids[i] == R.id.btn_messageReply && marupxMessageOption("message_hide_reply", false)) continue;
+        if (ids[i] == R.id.btn_messageCopyLink && marupxMessageOption("message_hide_link", false)) continue;
+        if ((ids[i] == R.id.btn_messagePin || ids[i] == R.id.btn_messageUnpin) && marupxMessageOption("message_hide_pin", false)) continue;
+        if (ids[i] == R.id.btn_messageEdit && marupxMessageOption("message_hide_edit", false)) continue;
+        if (ids[i] == R.id.btn_messageShare && marupxMessageOption("message_hide_share", false)) continue;
+        if ((ids[i] == R.id.btn_chatTranslate || ids[i] == R.id.btn_chatTranslateOff || ids[i] == R.id.btn_copyTranslation) &&
+            marupxMessageOption("message_hide_translate", false)) continue;
+        if (ids[i] == R.id.btn_messageCopy) copyAllowed = true;
+        newIds.add(ids[i]); newOptions.add(options[i]); newIcons.add(icons[i]);
+      }
+      if (copyAllowed && marupxMessageOption("message_select_text", true) && marupxCanSelectText(msg)) {
+        TdApi.FormattedText selected = marupxSelectionText(msg);
+        if (selected != null && selected.text != null && !selected.text.isEmpty()) {
+          int position = newIds.indexOf(R.id.btn_messageCopy) + 1;
+          newIds.add(position, MARUPX_SELECT_TEXT); newOptions.add(position, "Select text");
+          newIcons.add(position, R.drawable.baseline_content_copy_24);
+        }
+      }
+      TdApi.Chat source = tdlib.chat(msg.getChatId());
+      if (source != null && tdlib.isMultiChat(source.id) && !tdlib.isChannel(source.id) &&
+          marupxMessageOption("message_group_tools", true)) {
+        newIds.add(MARUPX_GROUP_PROFILE); newOptions.add("Open group profile");
+        newIcons.add(R.drawable.baseline_info_24);
+        TdApi.Message selected = msg.getNewestMessage();
+        if (selected != null && selected.topicId != null &&
+            selected.topicId.getConstructor() == TdApi.MessageTopicForum.CONSTRUCTOR && tdlib.isForum(source.id)) {
+          newIds.add(MARUPX_FORUM_TOPIC); newOptions.add("Open forum topic");
+          newIcons.add(R.drawable.baseline_info_24);
+        }
+      }
+      TdApi.Message selectedDetails = msg.getNewestMessage();
+      if (selectedDetails != null && !msg.isScheduled() && !msg.isFailed() && !msg.isSponsoredMessage() && marupxCanSelectText(msg)) {
+        if (marupxMessageOption("message_details", true)) {
+          newIds.add(MARUPX_DETAILS); newOptions.add("Message details"); newIcons.add(R.drawable.baseline_info_24);
+        }
+        if (tdlib.myUserId() > 0 && marupxMessageOption("message_bookmarks", true)) {
+          boolean saved = MarupXBookmarks.contains(context, tdlib.myUserId(), selectedDetails.chatId, selectedDetails.id);
+          newIds.add(MARUPX_BOOKMARK); newOptions.add(saved ? "Remove bookmark" : "Add bookmark"); newIcons.add(R.drawable.baseline_info_24);
+        }
+      }
+      // Never replace a native menu with an empty one.
+      if (newIds.isEmpty()) {
+        menuIds = ids; menuOptions = options; menuIcons = icons;
+      } else {
+        menuIds = new int[newIds.size()]; menuIcons = new int[newIds.size()];
+        for (int i = 0; i < newIds.size(); i++) { menuIds[i] = newIds.get(i); menuIcons[i] = newIcons.get(i); }
+        menuOptions = newOptions.toArray(new String[0]);
+      }
+    } else {
+      menuIds = ids; menuOptions = options; menuIcons = icons;
+    }
     SpannableStringBuilder b = new SpannableStringBuilder();
     if (chat != null) {
       final boolean isChannel = tdlib.isChannel(chat.id);
@@ -4725,7 +4828,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           OptionDelegate messageHandler = newMessageOptionDelegate(messageContext);
           Options.Builder messageOptionsBuilder = new Options.Builder()
             .info(StringUtils.isEmpty(text) ? null : text)
-            .items(ids, options, null, icons);
+            .items(menuIds, menuOptions, null, menuIcons);
           if (readDate != null) {
             switch (readDate.getConstructor()) {
               case TdApi.MessageReadDateRead.CONSTRUCTOR: {
@@ -5605,7 +5708,40 @@ public class MessagesController extends ViewController<MessagesController.Argume
       if (selectedMessage == null) {
         return false;
       }
-      if (id == R.id.btn_emojiPackInfoButton) {
+      if (id == MARUPX_DETAILS || id == MARUPX_BOOKMARK) {
+        TdApi.Message message = selectedMessage.getNewestMessage();
+        if (message == null || selectedMessage.isScheduled() || selectedMessage.isFailed() || selectedMessage.isSponsoredMessage() || !marupxCanSelectText(selectedMessage)) return true;
+        if (id == MARUPX_BOOKMARK) {
+          if (tdlib.myUserId() <= 0) return true;
+          boolean saved = MarupXBookmarks.toggle(context, tdlib.myUserId(), message.chatId, message.id);
+          android.widget.Toast.makeText(context, saved ? "Bookmark added" : "Bookmark removed", android.widget.Toast.LENGTH_SHORT).show();
+        } else {
+          java.text.DateFormat format = java.text.DateFormat.getDateTimeInstance();
+          String detail = "Chat ID: " + message.chatId + "\nMessage ID: " + message.id +
+            "\nSent: " + format.format(new java.util.Date(message.date * 1000L));
+          if (message.editDate > 0) detail += "\nEdited: " + format.format(new java.util.Date(message.editDate * 1000L));
+          new android.app.AlertDialog.Builder(context).setTitle("Message details").setMessage(detail).setPositiveButton("OK", null).show();
+        }
+        return true;
+      } else if (id == MARUPX_SELECT_TEXT) {
+        marupxSelectText(selectedMessage);
+        return true;
+      } else if (id == MARUPX_GROUP_PROFILE) {
+        TdApi.Chat source = tdlib.chat(selectedMessage.getChatId());
+        if (source != null && tdlib.isMultiChat(source.id) && !tdlib.isChannel(source.id)) {
+          tdlib.ui().openChatProfile(MessagesController.this, source, null, null);
+        }
+        return true;
+      } else if (id == MARUPX_FORUM_TOPIC) {
+        TdApi.Message selected = selectedMessage.getNewestMessage();
+        if (selected != null && selected.topicId != null && tdlib.isForum(selected.chatId) &&
+            selected.topicId.getConstructor() == TdApi.MessageTopicForum.CONSTRUCTOR) {
+          TdlibUi.ChatOpenParameters params = new TdlibUi.ChatOpenParameters().keepStack();
+          params.messageTopicId = selected.topicId;
+          tdlib.ui().openChat(MessagesController.this, selected.chatId, params);
+        }
+        return true;
+      } else if (id == R.id.btn_emojiPackInfoButton) {
         cancelSheduledKeyboardOpeningAndHideAllKeyboards();
         tdlib.ui().showStickerSets(MessagesController.this, ((EmojiPacksInfoView) itemView).getEmojiPacksIds(), true, null);
         return true;

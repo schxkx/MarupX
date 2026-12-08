@@ -1230,6 +1230,48 @@ public class SettingsController extends ViewController<Void> implements
     }
   }
 
+  private boolean marupxNativeFlag (int option) {
+    switch (option) {
+      case 0: return Settings.instance().useSystemEmoji();
+      case 1: return Settings.instance().getBigReactionsInChats();
+      case 2: return Settings.instance().getBigReactionsInChannels();
+      case 3: return Settings.instance().preferVideoMode();
+      default: return false;
+    }
+  }
+
+  private void showMarupXBookmarks (android.content.Context ctx) {
+    final long owner = tdlib.myUserId();
+    final java.util.List<String> entries = MarupXBookmarks.list(ctx, owner);
+    if (entries.isEmpty()) {
+      new android.app.AlertDialog.Builder(ctx).setTitle("Message bookmarks")
+        .setMessage("No local bookmarks yet. Add one from a message menu.").setPositiveButton("OK", null).show();
+      return;
+    }
+    String[] labels = new String[entries.size()];
+    for (int i = 0; i < entries.size(); i++) {
+      long[] ids = MarupXBookmarks.parse(entries.get(i));
+      TdApi.Chat chat = tdlib.chat(ids[0]);
+      labels[i] = (chat != null ? chat.title : "Chat " + ids[0]) + " · " + ids[1];
+    }
+    new android.app.AlertDialog.Builder(ctx).setTitle("Message bookmarks").setItems(labels, (d, index) -> {
+      String entry = entries.get(index);
+      long[] ids = MarupXBookmarks.parse(entry);
+      new android.app.AlertDialog.Builder(ctx).setTitle(labels[index])
+        .setItems(new String[] {"Open message", "Remove bookmark"}, (d2, action) -> {
+          if (owner != tdlib.myUserId()) return;
+          if (action == 0) {
+            org.thunderdog.challegram.telegram.TdlibUi.ChatOpenParameters params =
+              new org.thunderdog.challegram.telegram.TdlibUi.ChatOpenParameters().keepStack()
+                .highlightMessage(new tgx.td.MessageId(ids[0], ids[1]));
+            tdlib.ui().openChat(this, ids[0], params);
+          } else {
+            MarupXBookmarks.remove(ctx, owner, entry);
+          }
+        }).show();
+    }).setNegativeButton("Close", null).show();
+  }
+
   private static final int MARUPX_SETTINGS_ID = View.generateViewId();
 
   private void showMarupXSettings (View view) {
@@ -1237,8 +1279,8 @@ public class SettingsController extends ViewController<Void> implements
   }
 
   private void showMarupXSettings (View view, int category) {
-    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser"};
-    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7};
+    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums"};
+    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9};
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     final float density = ctx.getResources().getDisplayMetrics().density;
@@ -1265,7 +1307,7 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress automatic reads · private chats", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages", "Suppress automatic reads · groups", "Suppress automatic reads · channels", "Select part of message text", "Hide Share action", "Hide Translate action", "Group profile & forum topic shortcuts", "Hide Reply action", "Hide Copy link action", "Hide Pin / Unpin action", "Hide Edit action", "Message details", "Local message bookmarks"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
@@ -1334,6 +1376,18 @@ public class SettingsController extends ViewController<Void> implements
         case 25: toggle.setChecked(Settings.instance().useCustomVibrations()); break;
         case 26: toggle.setChecked(Settings.instance().useInAppBrowser()); break;
         case 27: toggle.setChecked(Settings.instance().needHqRoundVideos()); break;
+        case 28: toggle.setChecked(prefs.getBoolean("ghost_hide_reads_groups", false)); break;
+        case 29: toggle.setChecked(prefs.getBoolean("ghost_hide_reads_channels", false)); break;
+        case 30: toggle.setChecked(prefs.getBoolean("message_select_text", true)); break;
+        case 31: toggle.setChecked(prefs.getBoolean("message_hide_share", false)); break;
+        case 32: toggle.setChecked(prefs.getBoolean("message_hide_translate", false)); break;
+        case 33: toggle.setChecked(prefs.getBoolean("message_group_tools", true)); break;
+        case 34: toggle.setChecked(prefs.getBoolean("message_hide_reply", false)); break;
+        case 35: toggle.setChecked(prefs.getBoolean("message_hide_link", false)); break;
+        case 36: toggle.setChecked(prefs.getBoolean("message_hide_pin", false)); break;
+        case 37: toggle.setChecked(prefs.getBoolean("message_hide_edit", false)); break;
+        case 38: toggle.setChecked(prefs.getBoolean("message_details", true)); break;
+        case 39: toggle.setChecked(prefs.getBoolean("message_bookmarks", true)); break;
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -1396,6 +1450,9 @@ public class SettingsController extends ViewController<Void> implements
           if (Settings.instance().needHqRoundVideos() != checked) {
             button.setChecked(Settings.instance().needHqRoundVideos());
           }
+        } else if (option >= 28 && option < 40) {
+          String[] extraKeys = {"ghost_hide_reads_groups", "ghost_hide_reads_channels", "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools", "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit", "message_details", "message_bookmarks"};
+          prefs.edit().putBoolean(extraKeys[option - 28], checked).apply();
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();
@@ -1407,8 +1464,41 @@ public class SettingsController extends ViewController<Void> implements
       panel.addView(toggle);
     }
 
+    if (category == 9) {
+      android.widget.Button saved = new android.widget.Button(ctx);
+      saved.setText("Message bookmarks ›");
+      saved.setAllCaps(false);
+      saved.setTextColor(0xff32fce2);
+      MarupXLoginArtwork.styleField(saved);
+      saved.setOnClickListener(v -> showMarupXBookmarks(ctx));
+      panel.addView(saved);
+    }
+    if (category == 4 || category == 7) {
+      String[] nativeLabels = category == 4 ? new String[] {"Use system emoji", "Large reactions in chats", "Large reactions in channels"} : new String[] {"Prefer video messages"};
+      for (int i = 0; i < nativeLabels.length; i++) {
+        final int nativeOption = category == 7 ? 3 : i;
+        android.widget.Switch toggle = new android.widget.Switch(ctx);
+        toggle.setText(nativeLabels[i]);
+        toggle.setTextColor(0xfff0f8ff);
+        toggle.setTextSize(15f);
+        toggle.setThumbTintList(tint);
+        toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff214b48));
+        toggle.setMinHeight(Math.round(54f * density));
+        toggle.setChecked(marupxNativeFlag(nativeOption));
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+          switch (nativeOption) {
+            case 0: Settings.instance().setUseSystemEmoji(checked); break;
+            case 1: Settings.instance().setBigReactionsInChats(checked); break;
+            case 2: Settings.instance().setBigReactionsInChannels(checked); break;
+            case 3: Settings.instance().setPreferVideoMode(checked); break;
+          }
+          if (button.isChecked() != marupxNativeFlag(nativeOption)) button.setChecked(marupxNativeFlag(nativeOption));
+        });
+        panel.addView(toggle);
+      }
+    }
     android.widget.TextView notice = new android.widget.TextView(ctx);
-    notice.setText("Ghost Mode cannot guarantee invisibility. Other sessions and server behavior may differ. Account restriction risk is unknown.");
+    notice.setText("Ghost Mode cannot guarantee invisibility. Read switches only skip automatic readMessages requests in this app; explicit mark-as-read, other paths, other sessions and server behavior may differ. Secret/protected chats are excluded.");
     notice.setTextColor(0xffc2d4e4);
     notice.setTextSize(12f);
     notice.setPadding(0, pad / 2, 0, pad);
