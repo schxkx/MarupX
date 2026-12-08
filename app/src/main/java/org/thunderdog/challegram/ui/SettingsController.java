@@ -1237,6 +1237,7 @@ public class SettingsController extends ViewController<Void> implements
           ((android.app.Activity) context).setRecentsScreenshotEnabled(!checked);
         }
       })
+      .setNeutralButton("Theme Editor", (dialog, which) -> navigateTo(new SettingsThemeController(context, tdlib)))
       .setPositiveButton("Done", null)
       .show();
   }
