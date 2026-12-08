@@ -301,6 +301,9 @@ public class PhoneController extends EditBaseController<Void> implements Setting
 
   @Override
   protected void onCreateView (final Context context, FrameLayoutFix contentView, RecyclerView recyclerView) {
+    if (mode == MODE_LOGIN && MarupXLoginArtwork.apply(contentView)) {
+      recyclerView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+    }
     String[] initialPhoneNumberParts = !StringUtils.isEmpty(initialPhoneNumber) ? TD.getPhoneNumberParts(initialPhoneNumber) : null;
     if (!StringUtils.isEmpty(initialPhoneNumber) && initialPhoneNumberParts == null) {
       String numeric = Strings.getNumber(initialPhoneNumber);
