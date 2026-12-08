@@ -171,6 +171,9 @@ public class ThemeSet {
               case ColorId.checkActive:
               case ColorId.textLink:
                 return 0xff79d9ff;
+              case ColorId.textLight:
+              case ColorId.textPlaceholder:
+                return 0xffc2d4e4;
               case ColorId.checkContent:
                 return 0xff071e30;
               default:
