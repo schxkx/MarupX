@@ -766,6 +766,10 @@ public class TdlibMessageViewer {
 
     private void viewMessagesImpl (long chatId, long[] messageIds, TdApi.MessageSource messageSource, boolean forceRead, @Nullable RunnableBool after) {
       if (messageIds.length > 0) {
+        if (forceRead && context.tdlib.suppressMarupXReadReceipt(chatId)) {
+          if (after != null) after.runWithBool(false);
+          return;
+        }
         context.tdlib.send(new TdApi.ViewMessages(chatId, messageIds, messageSource, forceRead), (ok, error) -> {
           if (after != null) {
             after.runWithBool(error == null);
