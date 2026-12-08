@@ -907,7 +907,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
 
     FrameLayoutFix contentView = new FrameLayoutFix(context);
     ViewSupport.setThemedBackground(contentView, ColorId.filling, this);
-    MarupXLoginArtwork.apply(contentView);
+    final boolean hasMarupXArtwork = MarupXLoginArtwork.apply(contentView);
     contentView.setLayoutParams(FrameLayoutFix.newParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
     // UI.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
@@ -915,7 +915,9 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     FrameLayoutFix.LayoutParams params;
     params = FrameLayoutFix.newParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT);
     params.topMargin = HeaderView.getTopOffset();
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW) {
+    if (hasMarupXArtwork) {
+      setIntroAttempted(false);
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH && USE_TEXTURE_VIEW) {
       org.thunderdog.challegram.texture.CustomTextureView textureView = new org.thunderdog.challegram.texture.CustomTextureView(context) {
         @Override
         protected void onMeasure (int widthMeasureSpec, int heightMeasureSpec) {
@@ -1070,7 +1072,17 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     button.setLayoutParams(params);
     button.setTextColor(Theme.getColor(ColorId.textNeutral));
     addThemeTextColorListener(button, ColorId.textNeutral);
-    RippleSupport.setSimpleWhiteBackground(button);
+    if (hasMarupXArtwork) {
+      android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
+        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+        new int[] {0xb82c516a, 0xc0102234});
+      glass.setCornerRadius(Screen.dp(24f));
+      glass.setStroke(Screen.dp(1f), 0xff79d9ff);
+      button.setBackground(new android.graphics.drawable.RippleDrawable(
+        android.content.res.ColorStateList.valueOf(0x4479d9ff), glass, null));
+    } else {
+      RippleSupport.setSimpleWhiteBackground(button);
+    }
     textWrap.addView(button);
 
     progressAnimator = new BoolAnimator(0, new FactorAnimator.Target() {
@@ -1411,6 +1423,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
   private final String[] titles = new String[6];
 
   private String getTitle (int pos) {
+    if (pos == 0) return "MarupX";
     if (titles[pos] == null) {
       return (titles[pos] = getString(getTitleString(pos, false)));
     }
@@ -1719,7 +1732,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     updateTexts(false);
     float actualOffset = calculateActualOffset(position);
     textLayout.setFactor(positionOffset, actualOffset);
-    N.setScrollOffset(actualOffset);
+    if (surfaceView != null) N.setScrollOffset(actualOffset);
     requestRender(); // TODO limit render
   }
 
@@ -1732,7 +1745,7 @@ public class IntroController extends ViewController<Void> implements GLSurfaceVi
     if (lastPosition != position) {
       lastPosition = position;
       textLayout.setPage(position, calculateActualOffset(lastActualPosition));
-      N.setPage(position);
+      if (surfaceView != null) N.setPage(position);
       /*if (!INFINITE_MODE) {
         requestRender();
       }*/
