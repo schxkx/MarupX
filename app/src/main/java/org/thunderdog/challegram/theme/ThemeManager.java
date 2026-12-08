@@ -45,7 +45,7 @@ import me.vkryl.core.MathUtils;
 import me.vkryl.core.reference.ReferenceList;
 
 public class ThemeManager implements FactorAnimator.Target, GlobalAccountListener {
-  public static final int DEFAULT_DARK_THEME = ThemeId.NIGHT_BLUE;
+  public static final int DEFAULT_DARK_THEME = ThemeId.NIGHT_BLACK;
   public static final int DEFAULT_LIGHT_THEME = ThemeId.CLASSIC;
   public static final int DEFAULT_THEME = DEFAULT_DARK_THEME;
 
