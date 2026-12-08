@@ -152,6 +152,19 @@ public class ThemeSet {
                 return 0xff17282b;
               case ColorId.separator:
                 return 0xff203638;
+              case ColorId.togglerActiveBackground:
+                return 0xff164641;
+              case ColorId.togglerInactiveBackground:
+                return 0xff203033;
+              case ColorId.togglerInactive:
+                return 0xff819497;
+              case ColorId.fillingPressedTransparent:
+                return 0x3358e8d7;
+              case ColorId.bubbleOut_inlineOutline:
+                return 0x8858e8d7;
+              case ColorId.togglerActive:
+              case ColorId.bubbleOut_inlineText:
+              case ColorId.bubbleOut_inlineIcon:
               case ColorId.progress:
               case ColorId.ticks:
               case ColorId.chatSendButton:
