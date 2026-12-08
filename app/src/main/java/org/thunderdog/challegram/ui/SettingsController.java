@@ -1259,7 +1259,7 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
@@ -1276,7 +1276,7 @@ public class SettingsController extends ViewController<Void> implements
         section.setPadding(0, pad, 0, 0);
         panel.addView(section);
       }
-      String group = index == 0 ? "Privacy" : index == 4 ? "Performance" : index == 5 ? "Profile" : index == 7 ? "Chat & translation" : index == 13 ? "Media" : index == 16 ? "Appearance" : null;
+      String group = index == 0 ? "Privacy" : index == 4 ? "Performance" : index == 5 ? "Profile" : index == 7 ? "Chat & translation" : index == 13 ? "Media" : index == 16 ? "Appearance" : index == 17 ? "Extra chat controls" : index == 21 ? "Camera" : null;
       if (group != null) {
         android.widget.TextView section = new android.widget.TextView(ctx);
         section.setText(group);
@@ -1308,6 +1308,11 @@ public class SettingsController extends ViewController<Void> implements
         case 14: toggle.setChecked(Settings.instance().rememberAlbumSetting()); break;
         case 15: toggle.setChecked(Settings.instance().needSeparateMediaTab()); break;
         case 16: toggle.setChecked(Settings.instance().needChatFontSizeScaling()); break;
+        case 17: toggle.setChecked(prefs.getBoolean("silent_send_default", false)); break;
+        case 18: toggle.setChecked(prefs.getBoolean("hide_reaction_shortcut", false)); break;
+        case 19: toggle.setChecked(Settings.instance().needChatQuickShare()); break;
+        case 20: toggle.setChecked(Settings.instance().needChatQuickReply()); break;
+        case 21: toggle.setChecked(Settings.instance().startRoundWithRear()); break;
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -1343,6 +1348,17 @@ public class SettingsController extends ViewController<Void> implements
           Settings.instance().setNeedSeparateMediaTab(checked);
         } else if (option == 16) {
           Settings.instance().setNeedChatFontSizeScaling(checked);
+        } else if (option == 17) {
+          prefs.edit().putBoolean("silent_send_default", checked).apply();
+        } else if (option == 18) {
+          prefs.edit().putBoolean("hide_reaction_shortcut", checked).apply();
+          android.widget.Toast.makeText(ctx, "Reopen the chat to refresh the shortcut.", android.widget.Toast.LENGTH_SHORT).show();
+        } else if (option == 19) {
+          Settings.instance().setDisableChatQuickActions(!checked, !Settings.instance().needChatQuickReply());
+        } else if (option == 20) {
+          Settings.instance().setDisableChatQuickActions(!Settings.instance().needChatQuickShare(), !checked);
+        } else if (option == 21) {
+          Settings.instance().setStartRoundWithRear(checked);
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();

@@ -6422,6 +6422,11 @@ public class MessagesController extends ViewController<MessagesController.Argume
   }
 
   private void setReactionCountBadge (int reactionCount) {
+    // Feature adapted from moeGramX (GPLv3): hide only the unread-reaction shortcut.
+    if (UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
+        .getBoolean("hide_reaction_shortcut", false)) {
+      reactionCount = 0;
+    }
     if (reactionCount > 0 && (inPreviewMode || isInForceTouchMode() || areScheduledOnly())) {
       return;
     }
@@ -8106,7 +8111,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
   }
 
   public boolean obtainSilentMode () {
-    return tdlib.chatDefaultDisableNotifications(getChatId());
+    // Feature adapted from moeGramX (GPLv3): optional silent sending default.
+    return tdlib.chatDefaultDisableNotifications(getChatId()) ||
+      UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
+        .getBoolean("silent_send_default", false);
   }
 
   // pinned messages
