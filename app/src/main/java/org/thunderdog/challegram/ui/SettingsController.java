@@ -1230,8 +1230,13 @@ public class SettingsController extends ViewController<Void> implements
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     boolean enabled = prefs.getBoolean("chat_preview_privacy", true);
     new android.app.AlertDialog.Builder(ctx)
-      .setTitle("MarupX Settings")
-      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)", "Ghost Mode: hide typing"}, new boolean[] {enabled, prefs.getBoolean("ghost_hide_typing", false)}, (dialog, which, checked) -> {
+      .setTitle("MarupX Settings · Ghost Mode [UNSAFE]")
+      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)", "Ghost Mode: hide typing", "Ghost Mode: hide online", "Ghost Mode: suppress read receipts"}, new boolean[] {enabled, prefs.getBoolean("ghost_hide_typing", false), prefs.getBoolean("ghost_hide_online", false), prefs.getBoolean("ghost_hide_reads", false)}, (dialog, which, checked) -> {
+        if (which == 2 || which == 3) {
+          prefs.edit().putBoolean(which == 2 ? "ghost_hide_online" : "ghost_hide_reads", checked).apply();
+          if (which == 2) tdlib.refreshMarupXOnline();
+          return;
+        }
         if (which == 1) {
           prefs.edit().putBoolean("ghost_hide_typing", checked).apply();
           return;
