@@ -158,6 +158,8 @@ public class ThemeSet {
                 return 0xff203033;
               case ColorId.togglerInactive:
                 return 0xff819497;
+              case ColorId.overlayFilling:
+                return 0xe6101e21;
               case ColorId.fillingPressedTransparent:
                 return 0x3358e8d7;
               case ColorId.bubbleOut_inlineOutline:
