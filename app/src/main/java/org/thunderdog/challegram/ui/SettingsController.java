@@ -722,6 +722,8 @@ public class SettingsController extends ViewController<Void> implements
     items.add(new ListItem(ListItem.TYPE_SEPARATOR));
     items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tweakSettings, R.drawable.baseline_extension_24, R.string.TweakSettings));
     items.add(new ListItem(ListItem.TYPE_SEPARATOR));
+    items.add(new ListItem(ListItem.TYPE_SETTING, MARUPX_SETTINGS_ID, R.drawable.baseline_extension_24, "MarupX Settings", false));
+    items.add(new ListItem(ListItem.TYPE_SEPARATOR));
     if (Settings.instance().chatFoldersEnabled()) {
       items.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_chatFolders, R.drawable.baseline_folder_copy_24, R.string.ChatFolders));
       items.add(new ListItem(ListItem.TYPE_SEPARATOR));
@@ -1221,6 +1223,24 @@ public class SettingsController extends ViewController<Void> implements
     }
   }
 
+  private static final int MARUPX_SETTINGS_ID = View.generateViewId();
+
+  private void showMarupXSettings (View view) {
+    android.content.Context ctx = view.getContext();
+    android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
+    boolean enabled = prefs.getBoolean("chat_preview_privacy", true);
+    new android.app.AlertDialog.Builder(ctx)
+      .setTitle("MarupX Settings")
+      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)"}, new boolean[] {enabled}, (dialog, which, checked) -> {
+        prefs.edit().putBoolean("chat_preview_privacy", checked).apply();
+        if (android.os.Build.VERSION.SDK_INT >= 33 && context instanceof android.app.Activity) {
+          ((android.app.Activity) context).setRecentsScreenshotEnabled(!checked);
+        }
+      })
+      .setPositiveButton("Done", null)
+      .show();
+  }
+
   @Override
   public void onClick (View v) {
     cancelSupportOpen();
@@ -1228,6 +1248,10 @@ public class SettingsController extends ViewController<Void> implements
       return;
     }
     final int viewId = v.getId();
+    if (viewId == MARUPX_SETTINGS_ID) {
+      showMarupXSettings(v);
+      return;
+    }
     if (viewId == R.id.btn_bio) {
       EditBioController c = new EditBioController(context, tdlib);
       c.setArguments(new EditBioController.Arguments(about != null ? about.text : "", 0));
