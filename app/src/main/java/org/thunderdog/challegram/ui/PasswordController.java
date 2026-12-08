@@ -457,6 +457,9 @@ public class PasswordController extends ViewController<PasswordController.Args> 
       }
     }
     editText.setLayoutParams(params);
+    if (mode == MODE_LOGIN || mode == MODE_CODE || mode == MODE_EMAIL_LOGIN || mode == MODE_CODE_EMAIL || mode == MODE_LOGIN_EMAIL_RECOVERY || mode == MODE_LOGIN_EMAIL_CHANGE) {
+      MarupXLoginArtwork.styleField(editText);
+    }
     contentView.addView(editText);
 
     int padding = Screen.dp(4f);
