@@ -12,6 +12,21 @@ import java.io.InputStream;
 final class MarupXLoginArtwork {
   private MarupXLoginArtwork () {}
 
+  static void styleField (View field) {
+    final float density = field.getResources().getDisplayMetrics().density;
+    android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
+      android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+      new int[] {0xd0254055, 0xd0091725});
+    glass.setCornerRadius(20f * density);
+    glass.setStroke(Math.max(1, Math.round(density)), 0x9979d9ff);
+    // Inset the decoration, not the content: preserve existing field geometry.
+    int inset = Math.round(4f * density);
+    int left = field.getPaddingLeft(), top = field.getPaddingTop();
+    int right = field.getPaddingRight(), bottom = field.getPaddingBottom();
+    field.setBackground(new android.graphics.drawable.InsetDrawable(glass, inset));
+    field.setPadding(left, top, right, bottom);
+  }
+
   static boolean apply (ViewGroup root) {
     final Bitmap bitmap;
     try (InputStream stream = root.getContext().getAssets().open("marupx_login.jpg")) {
