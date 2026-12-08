@@ -284,7 +284,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       this.client = Client.create(this, this, this);
       tdlib.updateParameters(client);
       if (Config.NEED_ONLINE) {
-        if (tdlib.isOnline) {
+        if (tdlib.isOnline && !marupxGhostOption("ghost_hide_online")) {
           client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(true)), tdlib.okHandler());
         }
       }
@@ -5891,6 +5891,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   public void readMessages (long chatId, long[] messageIds, TdApi.MessageSource source) {
+    if (marupxGhostOption("ghost_hide_reads")) return;
     if (Log.isEnabled(Log.TAG_FCM)) {
       Log.i(Log.TAG_FCM, "Reading messages chatId:%d messageIds:%s", Log.generateSingleLineException(2), chatId, Arrays.toString(messageIds));
     }
@@ -6690,6 +6691,14 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     });
   }
 
+  private static boolean marupxGhostOption (String key) {
+    return UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE).getBoolean(key, false);
+  }
+
+  public void refreshMarupXOnline () {
+    performOptional(client -> client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(isOnline && !marupxGhostOption("ghost_hide_online"))), okHandler()), null);
+  }
+
   private boolean isOnline;
 
   public boolean isOnline () {
@@ -6701,7 +6710,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       this.isOnline = isOnline;
       Log.i("SetOnline accountId:%d -> %b", accountId, isOnline);
       if (Config.NEED_ONLINE) {
-        performOptional(client -> client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(isOnline)), okHandler()), null);
+        performOptional(client -> client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(isOnline && !marupxGhostOption("ghost_hide_online"))), okHandler()), null);
       }
       // cache().setPauseStatusRefreshers(!isOnline);
     }
