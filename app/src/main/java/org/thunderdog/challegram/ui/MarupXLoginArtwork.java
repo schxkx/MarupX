@@ -27,6 +27,26 @@ final class MarupXLoginArtwork {
     field.setPadding(left, top, right, bottom);
   }
 
+  static void styleProfileRow (View row) {
+    final float density = row.getResources().getDisplayMetrics().density;
+    android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
+      android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+      new int[] {0xff20394c, 0xff101f2c});
+    glass.setCornerRadius(18f * density);
+    glass.setStroke(Math.max(1, Math.round(density * 0.6f)), 0x6679d9ff);
+    android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
+    mask.setColor(0xffffffff);
+    mask.setCornerRadius(18f * density);
+    android.graphics.drawable.RippleDrawable ripple = new android.graphics.drawable.RippleDrawable(
+      android.content.res.ColorStateList.valueOf(0x3379d9ff), glass, mask);
+    int left = row.getPaddingLeft(), top = row.getPaddingTop();
+    int right = row.getPaddingRight(), bottom = row.getPaddingBottom();
+    row.setBackground(new android.graphics.drawable.InsetDrawable(ripple,
+      Math.round(8f * density), Math.round(3f * density),
+      Math.round(8f * density), Math.round(3f * density)));
+    row.setPadding(left, top, right, bottom);
+  }
+
   static boolean apply (ViewGroup root) {
     final Bitmap bitmap;
     try (InputStream stream = root.getContext().getAssets().open("marupx_login.jpg")) {
