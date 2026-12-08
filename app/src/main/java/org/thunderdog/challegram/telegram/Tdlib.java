@@ -1319,6 +1319,10 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
       }
       case Status.READY: {
         setLoggingOut(false);
+        // Reapply after authorization; the initial request can precede readiness.
+        if (marupxGhostOption("ghost_hide_online")) {
+          context.client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(false)), okHandler());
+        }
         break;
       }
       default:
@@ -6711,10 +6715,14 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   public void refreshMarupXOnline () {
-    performOptional(client -> client.send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(isOnline && !marupxGhostOption("ghost_hide_online"))), okHandler()), null);
+    // An explicit switch change must reach the current client even when
+    // the optional background-operation path would skip it.
+    if (isAuthorized()) {
+      client().send(new TdApi.SetOption("online", new TdApi.OptionValueBoolean(isOnline && !marupxGhostOption("ghost_hide_online"))), okHandler());
+    }
   }
 
-  private boolean isOnline;
+  private volatile boolean isOnline;
 
   public boolean isOnline () {
     return isOnline;
