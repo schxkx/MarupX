@@ -1259,7 +1259,7 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
@@ -1284,13 +1284,31 @@ public class SettingsController extends ViewController<Void> implements
       toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff33586d));
       toggle.setMinHeight(Math.round(54f * density));
       toggle.setSwitchPadding(Math.round(12f * density));
-      toggle.setChecked(index == 5 ? Settings.instance().showPeerIds() : index == 4 ? Settings.instance().needReduceMotion() : prefs.getBoolean(keys[index], index == 0));
+      switch (index) {
+        case 4: toggle.setChecked(Settings.instance().needReduceMotion()); break;
+        case 5: toggle.setChecked(Settings.instance().showPeerIds()); break;
+        case 6: toggle.setChecked(Settings.instance().needHidePhoneNumber()); break;
+        case 7: toggle.setChecked(Settings.instance().needUseQuickTranslation()); break;
+        case 8: toggle.setChecked(Settings.instance().useBigEmoji()); break;
+        default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
+      }
       toggle.setOnCheckedChangeListener((button, checked) -> {
         if (option == 4) {
           Settings.instance().setReduceMotion(checked);
         } else if (option == 5) {
           prefs.edit().putBoolean("show_peer_ids", checked).apply();
           android.widget.Toast.makeText(ctx, "Reopen the profile to apply.", android.widget.Toast.LENGTH_SHORT).show();
+        } else if (option == 6) {
+          Settings.instance().setHidePhoneNumber(checked);
+          if (setPhoneNumber(tdlib.myUser())) {
+            adapter.updateValuedSettingById(R.id.btn_phone);
+            adapter.updateValuedSettingById(R.id.btn_changePhoneNumber);
+          }
+          android.widget.Toast.makeText(ctx, "Local display only; Telegram privacy settings are unchanged.", android.widget.Toast.LENGTH_SHORT).show();
+        } else if (option == 7) {
+          Settings.instance().setUseQuickTranslation(checked);
+        } else if (option == 8) {
+          Settings.instance().setUseBigEmoji(checked);
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();
