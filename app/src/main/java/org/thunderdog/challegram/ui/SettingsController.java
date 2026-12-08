@@ -1228,49 +1228,114 @@ public class SettingsController extends ViewController<Void> implements
   private void showMarupXSettings (View view) {
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
-    boolean enabled = prefs.getBoolean("chat_preview_privacy", true);
-    android.text.SpannableString title = new android.text.SpannableString("MarupX Settings  UNSAFE");
-    int badgeStart = title.length() - 6;
-    title.setSpan(new android.text.style.BackgroundColorSpan(0xff923a32), badgeStart, title.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-    title.setSpan(new android.text.style.ForegroundColorSpan(0xffffffff), badgeStart, title.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-    android.app.AlertDialog marupxDialog = new android.app.AlertDialog.Builder(ctx)
-      .setTitle(title)
-      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)", "Ghost Mode: hide typing", "Ghost Mode: hide online", "Ghost Mode: suppress read receipts", "Performance Mode: reduce animations"}, new boolean[] {enabled, prefs.getBoolean("ghost_hide_typing", false), prefs.getBoolean("ghost_hide_online", false), prefs.getBoolean("ghost_hide_reads", false), Settings.instance().needReduceMotion()}, (dialog, which, checked) -> {
-        if (which == 4) {
+    final float density = ctx.getResources().getDisplayMetrics().density;
+    final int pad = Math.round(18f * density);
+    android.app.Dialog dialog = new android.app.Dialog(ctx);
+    android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+    android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
+    panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+    panel.setPadding(pad, pad, pad, pad);
+    android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable(
+      android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+      new int[] {0xf0213d52, 0xf0081522});
+    surface.setCornerRadius(26f * density);
+    surface.setStroke(Math.max(1, Math.round(density)), 0x9979d9ff);
+    scroll.setBackground(surface);
+    scroll.setFillViewport(true);
+    scroll.setVerticalScrollBarEnabled(false);
+    scroll.addView(panel);
+
+    android.widget.TextView heading = new android.widget.TextView(ctx);
+    heading.setText("MarupX Settings");
+    heading.setTextColor(0xfff0f8ff);
+    heading.setTextSize(23f);
+    heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+    panel.addView(heading);
+
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations"};
+    String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
+    android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
+      new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
+      new int[] {0xff79d9ff, 0xff8299ad});
+    for (int index = 0; index < labels.length; index++) {
+      final int option = index;
+      if (index == 1) {
+        android.widget.TextView section = new android.widget.TextView(ctx);
+        android.text.SpannableString label = new android.text.SpannableString("Ghost Mode  UNSAFE");
+        label.setSpan(new android.text.style.ForegroundColorSpan(0xffff9b91), 12, label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        section.setText(label);
+        section.setTextSize(14f);
+        section.setTextColor(0xff79d9ff);
+        section.setPadding(0, pad, 0, 0);
+        panel.addView(section);
+      }
+      android.widget.Switch toggle = new android.widget.Switch(ctx);
+      toggle.setText(labels[index]);
+      toggle.setTextSize(15f);
+      toggle.setTextColor(0xfff0f8ff);
+      toggle.setThumbTintList(tint);
+      toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff33586d));
+      toggle.setMinHeight(Math.round(54f * density));
+      toggle.setSwitchPadding(Math.round(12f * density));
+      toggle.setChecked(index == 4 ? Settings.instance().needReduceMotion() : prefs.getBoolean(keys[index], index == 0));
+      toggle.setOnCheckedChangeListener((button, checked) -> {
+        if (option == 4) {
           Settings.instance().setReduceMotion(checked);
-          return;
+        } else {
+          prefs.edit().putBoolean(keys[option], checked).apply();
+          if (option == 2) tdlib.refreshMarupXOnline();
+          if (option == 0 && android.os.Build.VERSION.SDK_INT >= 33 && context instanceof android.app.Activity) {
+            ((android.app.Activity) context).setRecentsScreenshotEnabled(!checked);
+          }
         }
-        if (which == 2 || which == 3) {
-          prefs.edit().putBoolean(which == 2 ? "ghost_hide_online" : "ghost_hide_reads", checked).apply();
-          if (which == 2) tdlib.refreshMarupXOnline();
-          return;
-        }
-        if (which == 1) {
-          prefs.edit().putBoolean("ghost_hide_typing", checked).apply();
-          return;
-        }
-        prefs.edit().putBoolean("chat_preview_privacy", checked).apply();
-        if (android.os.Build.VERSION.SDK_INT >= 33 && context instanceof android.app.Activity) {
-          ((android.app.Activity) context).setRecentsScreenshotEnabled(!checked);
-        }
-      })
-      .setNeutralButton("Theme Editor", (dialog, which) -> navigateTo(new SettingsThemeController(context, tdlib)))
-      .setNegativeButton("Interface options", (dialog, which) -> {
-        SettingsThemeController c = new SettingsThemeController(context, tdlib);
-        c.setArguments(new SettingsThemeController.Args(SettingsThemeController.MODE_INTERFACE_OPTIONS));
-        navigateTo(c);
-      })
-      .setPositiveButton("Privacy", (dialog, which) -> navigateTo(new SettingsPrivacyController(context, tdlib)))
-      .create();
+      });
+      panel.addView(toggle);
+    }
+
+    android.widget.TextView notice = new android.widget.TextView(ctx);
+    notice.setText("Ghost Mode cannot guarantee invisibility. Other sessions and server behavior may differ. Account restriction risk is unknown.");
+    notice.setTextColor(0xffc2d4e4);
+    notice.setTextSize(12f);
+    notice.setPadding(0, pad / 2, 0, pad);
+    panel.addView(notice);
+
+    String[] links = {"Theme Editor", "Interface options", "Privacy", "Done"};
+    for (int index = 0; index < links.length; index++) {
+      final int option = index;
+      android.widget.Button button = new android.widget.Button(ctx);
+      button.setText(links[index]);
+      button.setAllCaps(false);
+      button.setTextColor(0xffd9f4ff);
+      button.setTextSize(14f);
+      MarupXLoginArtwork.styleField(button);
+      button.setOnClickListener(v -> {
+        dialog.dismiss();
+        if (option == 0) navigateTo(new SettingsThemeController(context, tdlib));
+        else if (option == 1) {
+          SettingsThemeController c = new SettingsThemeController(context, tdlib);
+          c.setArguments(new SettingsThemeController.Args(SettingsThemeController.MODE_INTERFACE_OPTIONS));
+          navigateTo(c);
+        } else if (option == 2) navigateTo(new SettingsPrivacyController(context, tdlib));
+      });
+      panel.addView(button);
+    }
     android.widget.TextView footer = new android.widget.TextView(ctx);
-    footer.setText("UNSAFE: Ghost Mode is not guaranteed to hide activity. Other sessions and server behavior may differ. Account restriction risk is unknown.\n\nDeveloped by @marup");
-    footer.setTextColor(0xffc2d4e4);
+    footer.setText("Developed by @marup");
+    footer.setTextColor(0xff91a9bc);
+    footer.setGravity(android.view.Gravity.CENTER);
     footer.setTextSize(12f);
-    int padding = Math.round(16f * ctx.getResources().getDisplayMetrics().density);
-    footer.setPadding(padding, padding, padding, padding);
-    footer.setBackgroundColor(0xff102031);
-    marupxDialog.getListView().addFooterView(footer, null, false);
-    marupxDialog.show();
+    footer.setPadding(0, pad, 0, 0);
+    panel.addView(footer);
+    dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+    dialog.setContentView(scroll);
+    dialog.show();
+    android.view.Window window = dialog.getWindow();
+    if (window != null) {
+      window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+      android.util.DisplayMetrics metrics = ctx.getResources().getDisplayMetrics();
+      window.setLayout(Math.min(metrics.widthPixels - 2 * pad, Math.round(440f * density)),
+        Math.min(Math.round(metrics.heightPixels * 0.84f), Math.round(760f * density)));
+    }
   }
 
   @Override
