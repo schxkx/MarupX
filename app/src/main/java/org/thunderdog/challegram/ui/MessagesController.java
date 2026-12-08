@@ -1184,6 +1184,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
     addThemeFilterListener(cameraButton, ColorId.icon);
     cameraButton.setOnClickListener(this);
     cameraButton.setLayoutParams(lp);
+    if (marupxMessageOption("composer_hide_camera", false)) cameraButton.setVisibility(View.GONE);
 
     if (!areScheduled /*&& isSelfChat()*/) {
       lp = new LinearLayout.LayoutParams(Screen.dp(ATTACH_BUTTONS_WIDTH), Screen.dp(49f));
@@ -2912,7 +2913,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
     }
 
     updateShadowColor();
-    if (scheduleButton != null && scheduleButton.setVisible(messageThread == null && tdlib.chatHasScheduled(chat.id))) {
+    if (scheduleButton != null && scheduleButton.setVisible(!marupxMessageOption("composer_hide_scheduled", false) && messageThread == null && tdlib.chatHasScheduled(chat.id))) {
       commandButton.setTranslationX(scheduleButton.isVisible() ? 0 : scheduleButton.getLayoutParams().width);
       attachButtons.updatePivot();
     }
@@ -4625,10 +4626,41 @@ public class MessagesController extends ViewController<MessagesController.Argume
   private static final int MARUPX_FORUM_TOPIC = View.generateViewId();
   private static final int MARUPX_DETAILS = View.generateViewId();
   private static final int MARUPX_BOOKMARK = View.generateViewId();
+  private static final int MARUPX_CHAT_NOTE = View.generateViewId();
 
   private boolean marupxMessageOption (String key, boolean def) {
     return UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE)
       .getBoolean(key, def);
+  }
+
+  // Independently adapted from the local contact-note feature of Telegram X forks.
+  private boolean marupxChatNotesAllowed (TdApi.Chat source) {
+    return tdlib.myUserId() > 0 && source != null && source.type != null &&
+      !source.hasProtectedContent && source.type.getConstructor() != TdApi.ChatTypeSecret.CONSTRUCTOR;
+  }
+
+  private void marupxEditChatNote (long chatId) {
+    final long owner = tdlib.myUserId();
+    if (!marupxChatNotesAllowed(tdlib.chat(chatId))) return;
+    final String key = "note_" + owner + "_" + chatId;
+    android.content.SharedPreferences notes = context.getSharedPreferences("marupx_chat_notes_v1", android.content.Context.MODE_PRIVATE);
+    android.widget.EditText field = new android.widget.EditText(context);
+    field.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+    field.setMinLines(3);
+    field.setMaxLines(8);
+    field.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(2048) });
+    field.setText(notes.getString(key, ""));
+    new android.app.AlertDialog.Builder(context).setTitle("Local chat note")
+      .setMessage("Stored on this device for your account. Not sent to Telegram or protected by a separate PIN.")
+      .setView(field).setNegativeButton("Cancel", null)
+      .setNeutralButton("Delete", (d,w) -> {
+        if (owner == tdlib.myUserId()) notes.edit().remove(key).apply();
+      }).setPositiveButton("Save", (d,w) -> {
+        if (owner != tdlib.myUserId() || !marupxChatNotesAllowed(tdlib.chat(chatId))) return;
+        String note = field.getText().toString();
+        if (note.trim().isEmpty()) notes.edit().remove(key).apply();
+        else notes.edit().putString(key, note).apply();
+      }).show();
   }
 
   private boolean marupxCanSelectText (TGMessage message) {
@@ -4681,6 +4713,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
         if (ids[i] == R.id.btn_messageShare && marupxMessageOption("message_hide_share", false)) continue;
         if ((ids[i] == R.id.btn_chatTranslate || ids[i] == R.id.btn_chatTranslateOff || ids[i] == R.id.btn_copyTranslation) &&
             marupxMessageOption("message_hide_translate", false)) continue;
+        if (ids[i] == R.id.btn_messageReplies && marupxMessageOption("message_hide_thread", false)) continue;
+        if (ids[i] == R.id.btn_viewStatistics && marupxMessageOption("message_hide_stats", false)) continue;
+        if (ids[i] == R.id.btn_messageStickerSet && marupxMessageOption("message_hide_sticker_set", false)) continue;
+        if ((ids[i] == R.id.btn_saveFile || ids[i] == R.id.btn_saveGif) && marupxMessageOption("message_hide_download", false)) continue;
         if (ids[i] == R.id.btn_messageCopy) copyAllowed = true;
         newIds.add(ids[i]); newOptions.add(options[i]); newIcons.add(icons[i]);
       }
@@ -4703,6 +4739,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
           newIds.add(MARUPX_FORUM_TOPIC); newOptions.add("Open forum topic");
           newIcons.add(R.drawable.baseline_info_24);
         }
+      }
+      if (marupxChatNotesAllowed(source) && marupxMessageOption("message_local_notes", true) &&
+          !msg.isSponsoredMessage() && !msg.isFailed() && !msg.isScheduled()) {
+        newIds.add(MARUPX_CHAT_NOTE); newOptions.add("Local chat note"); newIcons.add(R.drawable.baseline_info_24);
       }
       TdApi.Message selectedDetails = msg.getNewestMessage();
       if (selectedDetails != null && !msg.isScheduled() && !msg.isFailed() && !msg.isSponsoredMessage() && marupxCanSelectText(msg)) {
@@ -5708,7 +5748,11 @@ public class MessagesController extends ViewController<MessagesController.Argume
       if (selectedMessage == null) {
         return false;
       }
-      if (id == MARUPX_DETAILS || id == MARUPX_BOOKMARK) {
+      if (id == MARUPX_CHAT_NOTE) {
+        if (marupxMessageOption("message_local_notes", true) && !selectedMessage.isSponsoredMessage() &&
+            !selectedMessage.isFailed() && !selectedMessage.isScheduled()) marupxEditChatNote(selectedMessage.getChatId());
+        return true;
+      } else if (id == MARUPX_DETAILS || id == MARUPX_BOOKMARK) {
         TdApi.Message message = selectedMessage.getNewestMessage();
         if (message == null || selectedMessage.isScheduled() || selectedMessage.isFailed() || selectedMessage.isSponsoredMessage() || !marupxCanSelectText(selectedMessage)) return true;
         if (id == MARUPX_BOOKMARK) {
@@ -7671,6 +7715,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   }
 
   public void updateCommandButton (boolean isVisible) {
+    if (lastCmdResource == R.drawable.deproko_baseline_bots_command_26 && marupxMessageOption("composer_hide_bot_commands", false)) isVisible = false;
     boolean ok = setCameraVisible(!isVisible || !ChatId.isUserChat(getChatId()));
     if (commandButton.setVisible(isVisible) || ok) {
       attachButtons.updatePivot();
@@ -7678,6 +7723,13 @@ public class MessagesController extends ViewController<MessagesController.Argume
   }
 
   private void updateCommandButton (int resource) {
+    // Hide the / shortcut only; keep bot keyboards and keyboard navigation intact.
+    if (resource == R.drawable.deproko_baseline_bots_command_26 && marupxMessageOption("composer_hide_bot_commands", false)) {
+      lastCmdResource = resource;
+      commandButton.setImageResource(resource);
+      if (commandButton.setVisible(false)) attachButtons.updatePivot();
+      return;
+    }
     if (resource == 0) {
       if (commandButton.setVisible(false)) {
         attachButtons.updatePivot();
@@ -11405,7 +11457,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   public void onChatHasScheduledMessagesChanged (long chatId, boolean hasScheduledMessages) {
     tdlib.ui().post(() -> {
       if (getChatId() == chatId) {
-        if (scheduleButton != null && scheduleButton.setVisible(messageThread == null && tdlib.chatHasScheduled(chatId))) {
+        if (scheduleButton != null && scheduleButton.setVisible(!marupxMessageOption("composer_hide_scheduled", false) && messageThread == null && tdlib.chatHasScheduled(chatId))) {
           commandButton.setTranslationX(scheduleButton.isVisible() ? 0 : scheduleButton.getLayoutParams().width);
           attachButtons.updatePivot();
         }
@@ -12444,7 +12496,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   }
 
   public boolean isCameraButtonVisibleOnAttachPanel () {
-    return !canSelectSender();
+    return !marupxMessageOption("composer_hide_camera", false) && !canSelectSender();
   }
 
   public HapticMenuHelper.MenuItem createHapticSenderItem (int id, TdApi.MessageSender sender, boolean useUsername, boolean isLocked) {

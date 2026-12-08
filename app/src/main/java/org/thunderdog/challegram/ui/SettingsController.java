@@ -1279,8 +1279,8 @@ public class SettingsController extends ViewController<Void> implements
   }
 
   private void showMarupXSettings (View view, int category) {
-    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums"};
-    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9};
+    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums", "Message Box Buttons"};
+    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 10};
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     final float density = ctx.getResources().getDisplayMetrics().density;
@@ -1307,7 +1307,7 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress automatic reads · private chats", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages", "Suppress automatic reads · groups", "Suppress automatic reads · channels", "Select part of message text", "Hide Share action", "Hide Translate action", "Group profile & forum topic shortcuts", "Hide Reply action", "Hide Copy link action", "Hide Pin / Unpin action", "Hide Edit action", "Message details", "Local message bookmarks"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress automatic reads · private chats", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages", "Suppress automatic reads · groups", "Suppress automatic reads · channels", "Select part of message text", "Hide Share action", "Hide Translate action", "Group profile & forum topic shortcuts", "Hide Reply action", "Hide Copy link action", "Hide Pin / Unpin action", "Hide Edit action", "Message details", "Local message bookmarks", "Hide camera shortcut", "Hide scheduled messages shortcut", "Hide bot commands shortcut", "Hide View replies / thread action", "Hide message statistics action", "Hide Open sticker set action", "Hide Save file / GIF action", "Enable local chat notes"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
@@ -1388,6 +1388,14 @@ public class SettingsController extends ViewController<Void> implements
         case 37: toggle.setChecked(prefs.getBoolean("message_hide_edit", false)); break;
         case 38: toggle.setChecked(prefs.getBoolean("message_details", true)); break;
         case 39: toggle.setChecked(prefs.getBoolean("message_bookmarks", true)); break;
+        case 40: toggle.setChecked(prefs.getBoolean("composer_hide_camera", false)); break;
+        case 41: toggle.setChecked(prefs.getBoolean("composer_hide_scheduled", false)); break;
+        case 42: toggle.setChecked(prefs.getBoolean("composer_hide_bot_commands", false)); break;
+        case 43: toggle.setChecked(prefs.getBoolean("message_hide_thread", false)); break;
+        case 44: toggle.setChecked(prefs.getBoolean("message_hide_stats", false)); break;
+        case 45: toggle.setChecked(prefs.getBoolean("message_hide_sticker_set", false)); break;
+        case 46: toggle.setChecked(prefs.getBoolean("message_hide_download", false)); break;
+        case 47: toggle.setChecked(prefs.getBoolean("message_local_notes", true)); break;
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -1450,9 +1458,10 @@ public class SettingsController extends ViewController<Void> implements
           if (Settings.instance().needHqRoundVideos() != checked) {
             button.setChecked(Settings.instance().needHqRoundVideos());
           }
-        } else if (option >= 28 && option < 40) {
-          String[] extraKeys = {"ghost_hide_reads_groups", "ghost_hide_reads_channels", "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools", "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit", "message_details", "message_bookmarks"};
+        } else if (option >= 28 && option < 48) {
+          String[] extraKeys = {"ghost_hide_reads_groups", "ghost_hide_reads_channels", "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools", "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit", "message_details", "message_bookmarks", "composer_hide_camera", "composer_hide_scheduled", "composer_hide_bot_commands", "message_hide_thread", "message_hide_stats", "message_hide_sticker_set", "message_hide_download", "message_local_notes"};
           prefs.edit().putBoolean(extraKeys[option - 28], checked).apply();
+          if (option >= 40 && option <= 42) android.widget.Toast.makeText(ctx, "Reopen the chat to apply.", android.widget.Toast.LENGTH_SHORT).show();
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();
