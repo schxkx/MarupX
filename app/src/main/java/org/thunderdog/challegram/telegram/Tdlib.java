@@ -5891,7 +5891,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   public void readMessages (long chatId, long[] messageIds, TdApi.MessageSource source) {
-    if (marupxGhostOption("ghost_hide_reads")) return;
+    if (suppressMarupXReadReceipt(chatId)) return;
     if (Log.isEnabled(Log.TAG_FCM)) {
       Log.i(Log.TAG_FCM, "Reading messages chatId:%d messageIds:%s", Log.generateSingleLineException(2), chatId, Arrays.toString(messageIds));
     }
@@ -6693,6 +6693,12 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
 
   private static boolean marupxGhostOption (String key) {
     return UI.getContext().getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE).getBoolean(key, false);
+  }
+
+  public boolean suppressMarupXReadReceipt (long chatId) {
+    if (!marupxGhostOption("ghost_hide_reads") || !ChatId.isPrivate(chatId)) return false;
+    TdApi.Chat chat = chat(chatId);
+    return chat != null && !chat.hasProtectedContent;
   }
 
   public void refreshMarupXOnline () {
