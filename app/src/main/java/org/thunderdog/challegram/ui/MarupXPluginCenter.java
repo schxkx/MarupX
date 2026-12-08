@@ -142,7 +142,7 @@ final class MarupXPluginCenter {
   private static void button (Context context, LinearLayout panel, String title, Runnable action) {
     Button button = new Button(context);
     button.setText(title);
-    button.setTextColor(0xff32fce2);
+    button.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
     button.setAllCaps(false);
     MarupXLoginArtwork.styleField(button);
     button.setOnClickListener(v -> action.run());
@@ -200,10 +200,7 @@ final class MarupXPluginCenter {
     panel.setOrientation(LinearLayout.VERTICAL);
     int pad = Math.round(18 * context.getResources().getDisplayMetrics().density);
     panel.setPadding(pad, pad, pad, pad);
-    GradientDrawable background = new GradientDrawable(
-      GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xff102423, 0xff030707});
-    background.setCornerRadius(pad);
-    background.setStroke(Math.max(1, pad / 18), 0xaa32fce2);
+    GradientDrawable background = org.thunderdog.challegram.theme.MarupXGlass.surface(context.getResources().getDisplayMetrics().density, 26f, true);
     scroll.setBackground(background);
     scroll.addView(panel);
     panel.addView(text(context, "MarupX Plugin Center", 23));
@@ -237,13 +234,13 @@ final class MarupXPluginCenter {
       toggle.setText(plugin.optString("name"));
       toggle.setTextColor(Color.WHITE);
       toggle.setChecked(plugin.optBoolean("enabled"));
-      toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(0xff32fce2));
+      toggle.setThumbTintList(android.content.res.ColorStateList.valueOf(org.thunderdog.challegram.theme.MarupXGlass.accent()));
       panel.addView(toggle);
       panel.addView(text(context, permission(plugin), 12));
       Button action = new Button(context);
       action.setText(plugin.optString("button"));
       action.setAllCaps(false);
-      action.setTextColor(0xff32fce2);
+      action.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
       MarupXLoginArtwork.styleField(action);
       action.setEnabled(toggle.isChecked());
       action.setOnClickListener(v -> run(context, tdlib, plugin));

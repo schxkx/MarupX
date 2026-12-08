@@ -2062,6 +2062,8 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
       if (lineFactor != 1f) {
         drawBubbleShadow(c, 1f - lineFactor);
       }
+      final boolean glassOutline = org.thunderdog.challegram.theme.ThemeManager.instance().currentThemeId() == org.thunderdog.challegram.theme.ThemeId.NIGHT_BLACK;
+      if (glassOutline) drawBubble(c, Paints.fillingPaint(bubbleColor), false, 0);
       if (lineFactor != 0f) {
         int outlineColor = getOutlineColor();
         float outlineWidthDp = Theme.getBubbleOutlineSize();
@@ -2070,7 +2072,7 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
           drawBubble(c, Paints.getProgressPaint(ColorUtils.alphaColor(lineFactor, outlineColor), outlineWidth), true, 0);
         }
       }
-      drawBubble(c, Paints.fillingPaint(bubbleColor), false, 0);
+      if (!glassOutline) drawBubble(c, Paints.fillingPaint(bubbleColor), false, 0);
     }
 
     // Content universal

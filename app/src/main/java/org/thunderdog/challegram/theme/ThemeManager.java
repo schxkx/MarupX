@@ -439,6 +439,17 @@ public class ThemeManager implements FactorAnimator.Target, GlobalAccountListene
     }
   }
 
+  /** Called on the UI thread after applying MarupX design controls. */
+  public void refreshMarupXGlass () {
+    if (currentThemeId() == ThemeId.NIGHT_BLACK) {
+      for (ThemeChangeListener listener : themeChangeListeners) {
+        listener.onThemePropertyChanged(ThemeId.NIGHT_BLACK, PropertyId.BUBBLE_CORNER,
+          MarupXGlass.values().radius, MarupXGlass.values().radius == 18);
+      }
+      notifyThemeColorsChanged(false, null);
+    }
+  }
+
   private void notifyThemeColorsChanged (boolean areTemp, @Nullable ColorState state) {
     // Direct garbage
     final int globalSize = globalThemeListenerEntries.size();

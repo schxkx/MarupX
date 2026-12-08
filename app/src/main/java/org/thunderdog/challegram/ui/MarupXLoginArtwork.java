@@ -1,5 +1,7 @@
 package org.thunderdog.challegram.ui;
 
+import org.thunderdog.challegram.theme.MarupXGlass;
+import org.thunderdog.challegram.theme.MarupXGlassMath;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.view.View;
@@ -14,11 +16,7 @@ final class MarupXLoginArtwork {
 
   static void styleField (View field) {
     final float density = field.getResources().getDisplayMetrics().density;
-    android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
-      android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-      new int[] {0xc01b4542, 0xe0060c0d});
-    glass.setCornerRadius(28f * density);
-    glass.setStroke(Math.max(1, Math.round(density)), 0xaa32fce2);
+    android.graphics.drawable.GradientDrawable glass = MarupXGlass.surface(density, 28f, true);
     // Inset the decoration, not the content: preserve existing field geometry.
     int inset = Math.round(4f * density);
     int left = field.getPaddingLeft(), top = field.getPaddingTop();
@@ -29,16 +27,12 @@ final class MarupXLoginArtwork {
 
   static void styleProfileRow (View row) {
     final float density = row.getResources().getDisplayMetrics().density;
-    android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
-      android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-      new int[] {0xd0193937, 0xe0081011});
-    glass.setCornerRadius(26f * density);
-    glass.setStroke(Math.max(1, Math.round(density * 0.6f)), 0x8832fce2);
+    android.graphics.drawable.GradientDrawable glass = MarupXGlass.surface(density, 26f, false);
     android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
     mask.setColor(0xffffffff);
     mask.setCornerRadius(26f * density);
     android.graphics.drawable.RippleDrawable ripple = new android.graphics.drawable.RippleDrawable(
-      android.content.res.ColorStateList.valueOf(0x3332fce2), glass, mask);
+      android.content.res.ColorStateList.valueOf(MarupXGlassMath.alpha(MarupXGlass.accent(), 51)), glass, mask);
     int left = row.getPaddingLeft(), top = row.getPaddingTop();
     int right = row.getPaddingRight(), bottom = row.getPaddingBottom();
     row.setBackground(new android.graphics.drawable.InsetDrawable(ripple,

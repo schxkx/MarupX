@@ -1,0 +1,3 @@
+# Liquid Neon Glass
+Shared Night Black theme hooks and native bubble outline. Three persistent design controls, styled login/profile/settings/plugin surfaces. Other theme colors remain unchanged through the central hooks; MarupX-specific controls still use the MarupX palette. No real blur, no universal screen-by-screen redesign. Cached geometry may require reopening. Device and Android compilation tests pending.
+Version base 999999, existing output formula produces 999999000 for debug; prior debug code 1837000. Existing signing certificate and app ID must remain identical to update an installed APK.

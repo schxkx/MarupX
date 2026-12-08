@@ -188,18 +188,20 @@ public class Theme {
   // Base
 
   public static float getProperty (final @PropertyId int propertyId) {
-    return ThemeManager.instance().currentTheme().getProperty(propertyId);
+    ThemeDelegate current = ThemeManager.instance().currentTheme();
+    return MarupXGlass.property(current.getId(), propertyId, current.getProperty(propertyId));
   }
 
   @ColorInt
   public static int getColor (final @ColorId int colorId) {
-    return ThemeManager.instance().currentTheme().getColor(colorId);
+    ThemeDelegate current = ThemeManager.instance().currentTheme();
+    return MarupXGlass.color(current.getId(), colorId, current.getColor(colorId));
   }
 
   public static int getColorFast (final @ColorId int colorId) {
     ThemeDelegate currentTheme = ThemeManager.currentThemeFast();
     if (currentTheme != null)
-      return currentTheme.getColor(colorId);
+      return MarupXGlass.color(currentTheme.getId(), colorId, currentTheme.getColor(colorId));
     return ThemeSet.getColor(ThemeId.BLUE, colorId);
   }
 

@@ -1368,11 +1368,7 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
     panel.setOrientation(android.widget.LinearLayout.VERTICAL);
     panel.setPadding(pad, pad, pad, pad);
-    android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable(
-      android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-      new int[] {0xf0102423, 0xff030707});
-    surface.setCornerRadius(26f * density);
-    surface.setStroke(Math.max(1, Math.round(density)), 0xaa32fce2);
+    android.graphics.drawable.GradientDrawable surface = org.thunderdog.challegram.theme.MarupXGlass.surface(density, 26f, true);
     scroll.setBackground(surface);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
@@ -1389,12 +1385,12 @@ public class SettingsController extends ViewController<Void> implements
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
-      new int[] {0xff32fce2, 0xff829b99});
+      new int[] {org.thunderdog.challegram.theme.MarupXGlass.accent(), 0xff829b99});
     if (category < 0) {
       android.widget.Button search = new android.widget.Button(ctx);
       search.setText("Search MarupX settings");
       search.setAllCaps(false);
-      search.setTextColor(0xff32fce2);
+      search.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
       MarupXLoginArtwork.styleField(search);
       search.setOnClickListener(v -> {
         android.widget.EditText query = new android.widget.EditText(ctx);
@@ -1441,7 +1437,7 @@ public class SettingsController extends ViewController<Void> implements
         android.widget.Button entry = new android.widget.Button(ctx);
         entry.setText(categories[index] + "  ›");
         entry.setAllCaps(false);
-        entry.setTextColor(0xff32fce2);
+        entry.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
         entry.setMinHeight(Math.round(54f * density));
         MarupXLoginArtwork.styleField(entry);
         entry.setOnClickListener(v -> {
@@ -1455,7 +1451,7 @@ public class SettingsController extends ViewController<Void> implements
       android.widget.Button plugins = new android.widget.Button(ctx);
       plugins.setText("Plugin Center  ›");
       plugins.setAllCaps(false);
-      plugins.setTextColor(0xff32fce2);
+      plugins.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
       MarupXLoginArtwork.styleField(plugins);
       plugins.setOnClickListener(v -> {
         dialog.dismiss();
@@ -1603,10 +1599,22 @@ public class SettingsController extends ViewController<Void> implements
       android.widget.Button saved = new android.widget.Button(ctx);
       saved.setText("Message bookmarks ›");
       saved.setAllCaps(false);
-      saved.setTextColor(0xff32fce2);
+      saved.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
       MarupXLoginArtwork.styleField(saved);
       saved.setOnClickListener(v -> showMarupXBookmarks(ctx));
       panel.addView(saved);
+    }
+    if (category == 4) {
+      android.widget.Button glass = new android.widget.Button(ctx);
+      glass.setText("Liquid Neon Glass · Design controls");
+      glass.setAllCaps(false);
+      glass.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
+      MarupXLoginArtwork.styleField(glass);
+      glass.setOnClickListener(v -> MarupXGlassControls.show(ctx, () -> {
+        dialog.dismiss();
+        showMarupXSettings(view, 4);
+      }));
+      panel.addView(glass);
     }
     if (category == 4 || category == 7) {
       String[] nativeLabels = category == 4 ? new String[] {"Use system emoji", "Large reactions in chats", "Large reactions in channels"} : new String[] {"Prefer video messages"};
