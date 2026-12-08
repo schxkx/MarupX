@@ -174,6 +174,14 @@ public class ThemeSet {
               case ColorId.textLight:
               case ColorId.textPlaceholder:
                 return 0xffc2d4e4;
+              case ColorId.circleButtonRegular:
+                return 0xff194963;
+              case ColorId.circleButtonRegularIcon:
+                return 0xffe6f7ff;
+              case ColorId.badge:
+                return 0xff79d9ff;
+              case ColorId.badgeText:
+                return 0xff071e30;
               case ColorId.checkContent:
                 return 0xff071e30;
               default:
