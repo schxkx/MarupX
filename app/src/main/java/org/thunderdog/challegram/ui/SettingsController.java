@@ -1259,7 +1259,7 @@ public class SettingsController extends ViewController<Void> implements
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
@@ -1284,10 +1284,13 @@ public class SettingsController extends ViewController<Void> implements
       toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff33586d));
       toggle.setMinHeight(Math.round(54f * density));
       toggle.setSwitchPadding(Math.round(12f * density));
-      toggle.setChecked(index == 4 ? Settings.instance().needReduceMotion() : prefs.getBoolean(keys[index], index == 0));
+      toggle.setChecked(index == 5 ? Settings.instance().showPeerIds() : index == 4 ? Settings.instance().needReduceMotion() : prefs.getBoolean(keys[index], index == 0));
       toggle.setOnCheckedChangeListener((button, checked) -> {
         if (option == 4) {
           Settings.instance().setReduceMotion(checked);
+        } else if (option == 5) {
+          prefs.edit().putBoolean("show_peer_ids", checked).apply();
+          android.widget.Toast.makeText(ctx, "Reopen the profile to apply.", android.widget.Toast.LENGTH_SHORT).show();
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();
