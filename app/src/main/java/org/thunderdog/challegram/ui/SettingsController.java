@@ -1233,6 +1233,12 @@ public class SettingsController extends ViewController<Void> implements
   private static final int MARUPX_SETTINGS_ID = View.generateViewId();
 
   private void showMarupXSettings (View view) {
+    showMarupXSettings(view, -1);
+  }
+
+  private void showMarupXSettings (View view, int category) {
+    final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser"};
+    final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7};
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     final float density = ctx.getResources().getDisplayMetrics().density;
@@ -1244,54 +1250,51 @@ public class SettingsController extends ViewController<Void> implements
     panel.setPadding(pad, pad, pad, pad);
     android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable(
       android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-      new int[] {0xf0213d52, 0xf0081522});
+      new int[] {0xf0102423, 0xff030707});
     surface.setCornerRadius(26f * density);
-    surface.setStroke(Math.max(1, Math.round(density)), 0x9979d9ff);
+    surface.setStroke(Math.max(1, Math.round(density)), 0xaa32fce2);
     scroll.setBackground(surface);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
     scroll.addView(panel);
 
     android.widget.TextView heading = new android.widget.TextView(ctx);
-    heading.setText("MarupX Settings");
+    heading.setText(category < 0 ? "MarupX Settings" : categories[category]);
     heading.setTextColor(0xfff0f8ff);
     heading.setTextSize(23f);
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
-    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera"};
+    String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress read receipts", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
-      new int[] {0xff79d9ff, 0xff8299ad});
+      new int[] {0xff32fce2, 0xff829b99});
+    if (category < 0) {
+      for (int index = 0; index < categories.length; index++) {
+        final int destination = index;
+        android.widget.Button entry = new android.widget.Button(ctx);
+        entry.setText(categories[index] + "  ›");
+        entry.setAllCaps(false);
+        entry.setTextColor(0xff32fce2);
+        entry.setMinHeight(Math.round(54f * density));
+        MarupXLoginArtwork.styleField(entry);
+        entry.setOnClickListener(v -> {
+          dialog.dismiss();
+          showMarupXSettings(view, destination);
+        });
+        panel.addView(entry);
+      }
+    }
     for (int index = 0; index < labels.length; index++) {
+      if (category < 0 || categoryIds[index] != category) continue;
       final int option = index;
-      if (index == 1) {
-        android.widget.TextView section = new android.widget.TextView(ctx);
-        android.text.SpannableString label = new android.text.SpannableString("Ghost Mode  UNSAFE");
-        label.setSpan(new android.text.style.ForegroundColorSpan(0xffff9b91), 12, label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        section.setText(label);
-        section.setTextSize(14f);
-        section.setTextColor(0xff79d9ff);
-        section.setPadding(0, pad, 0, 0);
-        panel.addView(section);
-      }
-      String group = index == 0 ? "Privacy" : index == 4 ? "Performance" : index == 5 ? "Profile" : index == 7 ? "Chat & translation" : index == 13 ? "Media" : index == 16 ? "Appearance" : index == 17 ? "Extra chat controls" : index == 21 ? "Camera" : null;
-      if (group != null) {
-        android.widget.TextView section = new android.widget.TextView(ctx);
-        section.setText(group);
-        section.setTextSize(14f);
-        section.setTextColor(0xff79d9ff);
-        section.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        section.setPadding(0, pad, 0, 0);
-        panel.addView(section);
-      }
       android.widget.Switch toggle = new android.widget.Switch(ctx);
       toggle.setText(labels[index]);
       toggle.setTextSize(15f);
       toggle.setTextColor(0xfff0f8ff);
       toggle.setThumbTintList(tint);
-      toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff33586d));
+      toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff214b48));
       toggle.setMinHeight(Math.round(54f * density));
       toggle.setSwitchPadding(Math.round(12f * density));
       switch (index) {
@@ -1313,6 +1316,12 @@ public class SettingsController extends ViewController<Void> implements
         case 19: toggle.setChecked(Settings.instance().needChatQuickShare()); break;
         case 20: toggle.setChecked(Settings.instance().needChatQuickReply()); break;
         case 21: toggle.setChecked(Settings.instance().startRoundWithRear()); break;
+        case 22: toggle.setChecked(Settings.instance().needSaveEditedMediaToGallery()); break;
+        case 23: toggle.setChecked(Settings.instance().useSystemFonts()); break;
+        case 24: toggle.setChecked(Settings.instance().needOutboundCallsPrompt()); break;
+        case 25: toggle.setChecked(Settings.instance().useCustomVibrations()); break;
+        case 26: toggle.setChecked(Settings.instance().useInAppBrowser()); break;
+        case 27: toggle.setChecked(Settings.instance().needHqRoundVideos()); break;
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
@@ -1359,6 +1368,22 @@ public class SettingsController extends ViewController<Void> implements
           Settings.instance().setDisableChatQuickActions(!Settings.instance().needChatQuickShare(), !checked);
         } else if (option == 21) {
           Settings.instance().setStartRoundWithRear(checked);
+        } else if (option == 22) {
+          Settings.instance().setSaveEditedMediaToGallery(checked);
+        } else if (option == 23) {
+          Settings.instance().setUseSystemFonts(checked);
+          android.widget.Toast.makeText(ctx, "Restart the app to apply.", android.widget.Toast.LENGTH_SHORT).show();
+        } else if (option == 24) {
+          Settings.instance().setNeedOutboundCallsPrompt(checked);
+        } else if (option == 25) {
+          Settings.instance().setUseCustomVibrations(checked);
+        } else if (option == 26) {
+          Settings.instance().setUseInAppBrowser(checked);
+        } else if (option == 27) {
+          Settings.instance().setNeedHqRoundVideos(checked);
+          if (Settings.instance().needHqRoundVideos() != checked) {
+            button.setChecked(Settings.instance().needHqRoundVideos());
+          }
         } else {
           prefs.edit().putBoolean(keys[option], checked).apply();
           if (option == 2) tdlib.refreshMarupXOnline();
@@ -1375,10 +1400,13 @@ public class SettingsController extends ViewController<Void> implements
     notice.setTextColor(0xffc2d4e4);
     notice.setTextSize(12f);
     notice.setPadding(0, pad / 2, 0, pad);
-    panel.addView(notice);
+    if (category == 1) panel.addView(notice);
 
-    String[] links = {"Theme Editor", "Interface options", "Privacy", "Done"};
+    String[] links = {"Theme Editor", "Interface options", "Telegram privacy", category < 0 ? "Done" : "Back to MarupX"};
     for (int index = 0; index < links.length; index++) {
+      if (index == 0 && category != 4) continue;
+      if (index == 1 && category != 4) continue;
+      if (index == 2 && category != 0) continue;
       final int option = index;
       android.widget.Button button = new android.widget.Button(ctx);
       button.setText(links[index]);
@@ -1394,6 +1422,7 @@ public class SettingsController extends ViewController<Void> implements
           c.setArguments(new SettingsThemeController.Args(SettingsThemeController.MODE_INTERFACE_OPTIONS));
           navigateTo(c);
         } else if (option == 2) navigateTo(new SettingsPrivacyController(context, tdlib));
+        else if (option == 3 && category >= 0) showMarupXSettings(view, -1);
       });
       panel.addView(button);
     }
@@ -1406,6 +1435,7 @@ public class SettingsController extends ViewController<Void> implements
     panel.addView(footer);
     dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
     dialog.setContentView(scroll);
+    if (category >= 0) dialog.setOnCancelListener(d -> showMarupXSettings(view, -1));
     dialog.show();
     android.view.Window window = dialog.getWindow();
     if (window != null) {
