@@ -16,9 +16,9 @@ final class MarupXLoginArtwork {
     final float density = field.getResources().getDisplayMetrics().density;
     android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
       android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-      new int[] {0xd0254055, 0xd0091725});
-    glass.setCornerRadius(20f * density);
-    glass.setStroke(Math.max(1, Math.round(density)), 0x9979d9ff);
+      new int[] {0xc01b4542, 0xe0060c0d});
+    glass.setCornerRadius(28f * density);
+    glass.setStroke(Math.max(1, Math.round(density)), 0xaa32fce2);
     // Inset the decoration, not the content: preserve existing field geometry.
     int inset = Math.round(4f * density);
     int left = field.getPaddingLeft(), top = field.getPaddingTop();
@@ -31,14 +31,14 @@ final class MarupXLoginArtwork {
     final float density = row.getResources().getDisplayMetrics().density;
     android.graphics.drawable.GradientDrawable glass = new android.graphics.drawable.GradientDrawable(
       android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-      new int[] {0xff20394c, 0xff101f2c});
-    glass.setCornerRadius(18f * density);
-    glass.setStroke(Math.max(1, Math.round(density * 0.6f)), 0x6679d9ff);
+      new int[] {0xd0193937, 0xe0081011});
+    glass.setCornerRadius(26f * density);
+    glass.setStroke(Math.max(1, Math.round(density * 0.6f)), 0x8832fce2);
     android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
     mask.setColor(0xffffffff);
-    mask.setCornerRadius(18f * density);
+    mask.setCornerRadius(26f * density);
     android.graphics.drawable.RippleDrawable ripple = new android.graphics.drawable.RippleDrawable(
-      android.content.res.ColorStateList.valueOf(0x3379d9ff), glass, mask);
+      android.content.res.ColorStateList.valueOf(0x3332fce2), glass, mask);
     int left = row.getPaddingLeft(), top = row.getPaddingTop();
     int right = row.getPaddingRight(), bottom = row.getPaddingBottom();
     row.setBackground(new android.graphics.drawable.InsetDrawable(ripple,
