@@ -1229,9 +1229,17 @@ public class SettingsController extends ViewController<Void> implements
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     boolean enabled = prefs.getBoolean("chat_preview_privacy", true);
-    new android.app.AlertDialog.Builder(ctx)
-      .setTitle("MarupX Settings · Ghost Mode [UNSAFE]")
-      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)", "Ghost Mode: hide typing", "Ghost Mode: hide online", "Ghost Mode: suppress read receipts"}, new boolean[] {enabled, prefs.getBoolean("ghost_hide_typing", false), prefs.getBoolean("ghost_hide_online", false), prefs.getBoolean("ghost_hide_reads", false)}, (dialog, which, checked) -> {
+    android.text.SpannableString title = new android.text.SpannableString("MarupX Settings  UNSAFE");
+    int badgeStart = title.length() - 6;
+    title.setSpan(new android.text.style.BackgroundColorSpan(0xff923a32), badgeStart, title.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    title.setSpan(new android.text.style.ForegroundColorSpan(0xffffffff), badgeStart, title.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    android.app.AlertDialog marupxDialog = new android.app.AlertDialog.Builder(ctx)
+      .setTitle(title)
+      .setMultiChoiceItems(new String[] {"Hide chat preview in Android Recents (Android 13+)", "Ghost Mode: hide typing", "Ghost Mode: hide online", "Ghost Mode: suppress read receipts", "Performance Mode: reduce animations"}, new boolean[] {enabled, prefs.getBoolean("ghost_hide_typing", false), prefs.getBoolean("ghost_hide_online", false), prefs.getBoolean("ghost_hide_reads", false), Settings.instance().needReduceMotion()}, (dialog, which, checked) -> {
+        if (which == 4) {
+          Settings.instance().setReduceMotion(checked);
+          return;
+        }
         if (which == 2 || which == 3) {
           prefs.edit().putBoolean(which == 2 ? "ghost_hide_online" : "ghost_hide_reads", checked).apply();
           if (which == 2) tdlib.refreshMarupXOnline();
@@ -1252,8 +1260,17 @@ public class SettingsController extends ViewController<Void> implements
         c.setArguments(new SettingsThemeController.Args(SettingsThemeController.MODE_INTERFACE_OPTIONS));
         navigateTo(c);
       })
-      .setPositiveButton("Ghost Mode", (dialog, which) -> navigateTo(new SettingsPrivacyController(context, tdlib)))
-      .show();
+      .setPositiveButton("Privacy", (dialog, which) -> navigateTo(new SettingsPrivacyController(context, tdlib)))
+      .create();
+    android.widget.TextView footer = new android.widget.TextView(ctx);
+    footer.setText("UNSAFE: Ghost Mode is not guaranteed to hide activity. Other sessions and server behavior may differ. Account restriction risk is unknown.\n\nDeveloped by @marup");
+    footer.setTextColor(0xffc2d4e4);
+    footer.setTextSize(12f);
+    int padding = Math.round(16f * ctx.getResources().getDisplayMetrics().density);
+    footer.setPadding(padding, padding, padding, padding);
+    footer.setBackgroundColor(0xff102031);
+    marupxDialog.getListView().addFooterView(footer, null, false);
+    marupxDialog.show();
   }
 
   @Override
