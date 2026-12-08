@@ -90,3 +90,4 @@
 -dontwarn org.openjsse.net.ssl.OpenJSSE
 
 -dontwarn com.google.firebase.analytics.connector.AnalyticsConnector
+-keep class org.thunderdog.challegram.ui.MarupXScriptRuntime { public static void run(android.content.Context,java.lang.String,java.lang.String,java.lang.String,boolean); public static void runTdlib(android.content.Context,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String); }

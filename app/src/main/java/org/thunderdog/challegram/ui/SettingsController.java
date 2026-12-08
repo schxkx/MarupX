@@ -1336,7 +1336,7 @@ public class SettingsController extends ViewController<Void> implements
       MarupXLoginArtwork.styleField(plugins);
       plugins.setOnClickListener(v -> {
         dialog.dismiss();
-        MarupXPluginCenter.show(ctx, () -> showMarupXSettings(view, -1));
+        MarupXPluginCenter.show(ctx, tdlib, () -> showMarupXSettings(view, -1));
       });
       panel.addView(plugins);
     }

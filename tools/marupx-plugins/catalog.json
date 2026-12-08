@@ -1,0 +1,58 @@
+[
+  {
+    "api": 1,
+    "id": "catalog.hello",
+    "name": "Hello MarupX",
+    "button": "Show greeting",
+    "action": "show_text",
+    "text": "Welcome to MarupX!"
+  },
+  {
+    "api": 1,
+    "id": "catalog.silent",
+    "name": "Silent Send",
+    "button": "Change silent send",
+    "action": "toggle_silent_send",
+    "text": ""
+  },
+  {
+    "api": 1,
+    "id": "catalog.reactions",
+    "name": "Reaction Shortcut",
+    "button": "Change reaction shortcut",
+    "action": "toggle_reaction_shortcut",
+    "text": ""
+  },
+  {
+    "api": 1,
+    "id": "catalog.calc",
+    "name": "Calculator demo",
+    "button": "Calculate 1–10",
+    "action": "run_js",
+    "text": "String(Array.from({length:10},(_,i)=>i+1).reduce((a,b)=>a+b,0))"
+  },
+  {
+    "api": 1,
+    "id": "catalog.ui",
+    "name": "Counter · custom plugin page",
+    "button": "Open plugin page",
+    "action": "run_ui",
+    "text": "let count = typeof input.state === 'number' ? input.state : 0; if (input.event === 'increment') count++; if(input.event === 'reset') count=0; return {title:'My counter',text:'Count: '+count,state:count,buttons:[{label:'Add 1',event:'increment'},{label:'Reset',event:'reset'}]};"
+  },
+  {
+    "api": 1,
+    "id": "catalog.profile",
+    "name": "Own profile snapshot",
+    "button": "Review profile data",
+    "action": "run_profile_ui",
+    "text": "return {title:'Profile',text:input.telegram.firstName+' '+input.telegram.lastName+' · '+input.telegram.id,buttons:[]};"
+  },
+  {
+    "api": 1,
+    "id": "catalog.chat",
+    "name": "Chat snapshot",
+    "button": "Review chat data",
+    "action": "run_chat_ui",
+    "text": "return {title:'Chat',text:input.telegram.title+' · '+input.telegram.id+' · '+input.telegram.chatType,buttons:[]};"
+  }
+]

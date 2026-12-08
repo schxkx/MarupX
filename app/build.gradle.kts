@@ -1049,6 +1049,7 @@ afterEvaluate {
 }
 
 dependencies {
+  add("latestImplementation", "androidx.javascriptengine:javascriptengine:1.1.1")
   sinceNougatImplementation(libs.androidx.profileinstaller)
   flavorImplementation(
     libs.androidx.tracing.legacy,
