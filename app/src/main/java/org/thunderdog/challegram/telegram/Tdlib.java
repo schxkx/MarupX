@@ -1760,6 +1760,13 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   private static <T extends TdApi.Object> void send (Client client, TdApi.Function<T> function, Client.ResultHandler handler) {
+    if (function instanceof TdApi.SendChatAction &&
+        ((TdApi.SendChatAction) function).action instanceof TdApi.ChatActionTyping &&
+        marupxGhostOption("ghost_hide_typing")) {
+      // Intentional local suppression; no typing request is transmitted.
+      if (handler != null) handler.onResult(new TdApi.Ok());
+      return;
+    }
     client.send(function, handler);
   }
 
