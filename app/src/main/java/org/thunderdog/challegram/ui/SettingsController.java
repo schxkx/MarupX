@@ -1243,7 +1243,7 @@ public class SettingsController extends ViewController<Void> implements
         c.setArguments(new SettingsThemeController.Args(SettingsThemeController.MODE_INTERFACE_OPTIONS));
         navigateTo(c);
       })
-      .setPositiveButton("Done", null)
+      .setPositiveButton("Ghost Mode", (dialog, which) -> navigateTo(new SettingsPrivacyController(context, tdlib)))
       .show();
   }
 
