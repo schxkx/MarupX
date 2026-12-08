@@ -382,6 +382,9 @@ public class PasswordController extends ViewController<PasswordController.Args> 
   protected View onCreateView (Context context) {
     final FrameLayoutFix contentView = new FrameLayoutFix(context);
     ViewSupport.setThemedBackground(contentView, ColorId.filling, this);
+    if (mode == MODE_LOGIN || mode == MODE_CODE || mode == MODE_EMAIL_LOGIN || mode == MODE_CODE_EMAIL || mode == MODE_LOGIN_EMAIL_RECOVERY || mode == MODE_LOGIN_EMAIL_CHANGE) {
+      MarupXLoginArtwork.apply(contentView);
+    }
 
     final int topMargin = (Screen.smallestActualSide() - HeaderView.getSize(false) - Screen.dp(175f)) / 2;
 
