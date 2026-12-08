@@ -68,6 +68,13 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:validateGitSetup
 
+      - name: Java compile preflight
+        run: |
+          ./gradlew :app:compileLatestDebugJavaWithJavac \
+            -Pabi=arm64 \
+            --max-workers=2 \
+            --stacktrace
+
       - name: Build MarupX APK
         run: |
           ./gradlew :app:assembleLatestDebug \
