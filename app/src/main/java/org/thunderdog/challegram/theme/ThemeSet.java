@@ -108,7 +108,32 @@ public class ThemeSet {
       case ThemeId.NIGHT_BLUE:
         return new ThemeNightBlue();
       case ThemeId.NIGHT_BLACK:
-        return new ThemeNightBlack();
+        return new ThemeNightBlack() {
+          @Override
+          public int getColor (@ColorId int colorId) {
+            switch (colorId) {
+              case ColorId.background:
+              case ColorId.headerBackground:
+                return 0xff000000;
+              case ColorId.filling:
+                return 0xff0c1517;
+              case ColorId.fillingPressed:
+                return 0xff17282b;
+              case ColorId.separator:
+                return 0xff203638;
+              case ColorId.progress:
+              case ColorId.ticks:
+              case ColorId.chatSendButton:
+              case ColorId.checkActive:
+              case ColorId.textLink:
+                return 0xff58e8d7;
+              case ColorId.checkContent:
+                return 0xff062322;
+              default:
+                return super.getColor(colorId);
+            }
+          }
+        };
       case ThemeId.BLACK_WHITE:
         return new ThemeBlackWhite();
 
