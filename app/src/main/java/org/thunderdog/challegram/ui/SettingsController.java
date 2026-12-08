@@ -1356,28 +1356,52 @@ public class SettingsController extends ViewController<Void> implements
     showMarupXSettings(view, -1);
   }
 
+  private static void styleMarupXMenuRow (android.widget.Button button, float density) {
+    button.setAllCaps(false);
+    button.setTextSize(15f);
+    button.setTypeface(android.graphics.Typeface.DEFAULT);
+    button.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
+    button.setMinHeight(Math.round(48f * density));
+    button.setMinimumHeight(Math.round(48f * density));
+    button.setPadding(Math.round(8f * density), 0, Math.round(8f * density), 0);
+    button.setBackground(new android.graphics.drawable.RippleDrawable(
+      android.content.res.ColorStateList.valueOf(0x2232fce2),
+      new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT),
+      new android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)));
+  }
+
+  private static void addMarupXMenuDivider (android.widget.LinearLayout panel, float density) {
+    android.view.View divider = new android.view.View(panel.getContext());
+    divider.setBackgroundColor(0xff252c30);
+    panel.addView(divider, new android.widget.LinearLayout.LayoutParams(
+      android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(density * 0.5f))));
+  }
+
   private void showMarupXSettings (View view, int category) {
     final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums", "Message Box Buttons", "Backup & Restore"};
     final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 10, 1, 9, 9};
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
     final float density = ctx.getResources().getDisplayMetrics().density;
-    final int pad = Math.round(18f * density);
+    final int pad = Math.round(14f * density);
     android.app.Dialog dialog = new android.app.Dialog(ctx);
     android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
     android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
     panel.setOrientation(android.widget.LinearLayout.VERTICAL);
     panel.setPadding(pad, pad, pad, pad);
-    android.graphics.drawable.GradientDrawable surface = org.thunderdog.challegram.theme.MarupXGlass.surface(density, 26f, true);
+    android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
+    surface.setColor(0xff101416);
+    surface.setCornerRadius(14f * density);
     scroll.setBackground(surface);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
     scroll.addView(panel);
 
     android.widget.TextView heading = new android.widget.TextView(ctx);
-    heading.setText(category < 0 ? "MarupX Settings" : categories[category]);
+    heading.setText(category < 0 ? "MarupX" : categories[category]);
     heading.setTextColor(0xfff0f8ff);
-    heading.setTextSize(23f);
+    heading.setTextSize(20f);
+    heading.setPadding(0, pad / 2, 0, pad);
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
@@ -1385,13 +1409,13 @@ public class SettingsController extends ViewController<Void> implements
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
     android.content.res.ColorStateList tint = new android.content.res.ColorStateList(
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
-      new int[] {org.thunderdog.challegram.theme.MarupXGlass.accent(), 0xff829b99});
+      new int[] {org.thunderdog.challegram.theme.MarupXGlass.accent(), 0xffa0a5aa});
     if (category < 0) {
       android.widget.Button search = new android.widget.Button(ctx);
       search.setText("Search MarupX settings");
       search.setAllCaps(false);
-      search.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
-      MarupXLoginArtwork.styleField(search);
+      search.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(search, density);
       search.setOnClickListener(v -> {
         android.widget.EditText query = new android.widget.EditText(ctx);
         query.setSingleLine(true);
@@ -1432,32 +1456,35 @@ public class SettingsController extends ViewController<Void> implements
           }).show();
       });
       panel.addView(search);
+      addMarupXMenuDivider(panel, density);
       for (int index = 0; index < categories.length; index++) {
         final int destination = index;
         android.widget.Button entry = new android.widget.Button(ctx);
         entry.setText(categories[index] + "  ›");
         entry.setAllCaps(false);
-        entry.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
-        entry.setMinHeight(Math.round(54f * density));
-        MarupXLoginArtwork.styleField(entry);
+        entry.setTextColor(0xffe6edef);
+        entry.setMinHeight(Math.round(48f * density));
+        styleMarupXMenuRow(entry, density);
         entry.setOnClickListener(v -> {
           dialog.dismiss();
           showMarupXSettings(view, destination);
         });
         panel.addView(entry);
+      addMarupXMenuDivider(panel, density);
       }
     }
     if (category < 0) {
       android.widget.Button plugins = new android.widget.Button(ctx);
       plugins.setText("Plugin Center  ›");
       plugins.setAllCaps(false);
-      plugins.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
-      MarupXLoginArtwork.styleField(plugins);
+      plugins.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(plugins, density);
       plugins.setOnClickListener(v -> {
         dialog.dismiss();
         MarupXPluginCenter.show(ctx, tdlib, () -> showMarupXSettings(view, -1));
       });
       panel.addView(plugins);
+      addMarupXMenuDivider(panel, density);
     }
     for (int index = 0; index < labels.length; index++) {
       if (category < 0 || categoryIds[index] != category) continue;
@@ -1467,8 +1494,8 @@ public class SettingsController extends ViewController<Void> implements
       toggle.setTextSize(15f);
       toggle.setTextColor(0xfff0f8ff);
       toggle.setThumbTintList(tint);
-      toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff214b48));
-      toggle.setMinHeight(Math.round(54f * density));
+      toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}}, new int[] {0xff245e58, 0xff343b40}));
+      toggle.setMinHeight(Math.round(48f * density));
       toggle.setSwitchPadding(Math.round(12f * density));
       switch (index) {
         case 4: toggle.setChecked(Settings.instance().needReduceMotion()); break;
@@ -1593,28 +1620,31 @@ public class SettingsController extends ViewController<Void> implements
         }
       });
       panel.addView(toggle);
+      addMarupXMenuDivider(panel, density);
     }
 
     if (category == 9) {
       android.widget.Button saved = new android.widget.Button(ctx);
       saved.setText("Message bookmarks ›");
       saved.setAllCaps(false);
-      saved.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
-      MarupXLoginArtwork.styleField(saved);
+      saved.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(saved, density);
       saved.setOnClickListener(v -> showMarupXBookmarks(ctx));
       panel.addView(saved);
+      addMarupXMenuDivider(panel, density);
     }
     if (category == 4) {
       android.widget.Button glass = new android.widget.Button(ctx);
       glass.setText("Liquid Neon Glass · Design controls");
       glass.setAllCaps(false);
-      glass.setTextColor(org.thunderdog.challegram.theme.MarupXGlass.accent());
-      MarupXLoginArtwork.styleField(glass);
+      glass.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(glass, density);
       glass.setOnClickListener(v -> MarupXGlassControls.show(ctx, () -> {
         dialog.dismiss();
         showMarupXSettings(view, 4);
       }));
       panel.addView(glass);
+      addMarupXMenuDivider(panel, density);
     }
     if (category == 4 || category == 7) {
       String[] nativeLabels = category == 4 ? new String[] {"Use system emoji", "Large reactions in chats", "Large reactions in channels"} : new String[] {"Prefer video messages"};
@@ -1625,8 +1655,8 @@ public class SettingsController extends ViewController<Void> implements
         toggle.setTextColor(0xfff0f8ff);
         toggle.setTextSize(15f);
         toggle.setThumbTintList(tint);
-        toggle.setTrackTintList(android.content.res.ColorStateList.valueOf(0xff214b48));
-        toggle.setMinHeight(Math.round(54f * density));
+        toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}}, new int[] {0xff245e58, 0xff343b40}));
+        toggle.setMinHeight(Math.round(48f * density));
         toggle.setChecked(marupxNativeFlag(nativeOption));
         toggle.setOnCheckedChangeListener((button, checked) -> {
           switch (nativeOption) {
@@ -1638,6 +1668,7 @@ public class SettingsController extends ViewController<Void> implements
           if (button.isChecked() != marupxNativeFlag(nativeOption)) button.setChecked(marupxNativeFlag(nativeOption));
         });
         panel.addView(toggle);
+      addMarupXMenuDivider(panel, density);
       }
     }
     if (category == 12) {
@@ -1647,10 +1678,11 @@ public class SettingsController extends ViewController<Void> implements
         android.widget.Button action = new android.widget.Button(ctx);
         action.setText(backupActions[i]);
         action.setAllCaps(false);
-        action.setTextColor(0xff32fce2);
-        MarupXLoginArtwork.styleField(action);
+        action.setTextColor(0xffe6edef);
+        styleMarupXMenuRow(action, density);
         action.setOnClickListener(v -> showMarupXBackup(view, dialog, importing));
         panel.addView(action);
+      addMarupXMenuDivider(panel, density);
       }
     }
     android.widget.TextView notice = new android.widget.TextView(ctx);
@@ -1671,7 +1703,7 @@ public class SettingsController extends ViewController<Void> implements
       button.setAllCaps(false);
       button.setTextColor(0xffd9f4ff);
       button.setTextSize(14f);
-      MarupXLoginArtwork.styleField(button);
+      styleMarupXMenuRow(button, density);
       button.setOnClickListener(v -> {
         dialog.dismiss();
         if (option == 0) navigateTo(new SettingsThemeController(context, tdlib));
@@ -1683,6 +1715,7 @@ public class SettingsController extends ViewController<Void> implements
         else if (option == 3 && category >= 0) showMarupXSettings(view, -1);
       });
       panel.addView(button);
+      addMarupXMenuDivider(panel, density);
     }
     android.widget.TextView footer = new android.widget.TextView(ctx);
     footer.setText("Developed by @marup");
