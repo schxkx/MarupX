@@ -39,7 +39,7 @@ final class MarupXGlassControls {
       });
     }
     final int[] flags={MarupXGlass.design()};
-    String[] options={"Blue-grey top bar","Lighter charcoal background","Retro corners","Bright blue outlines","Gradient glass surfaces"};
+    String[] options={"Dark red top bar","Lighter charcoal background","Retro corners","Bright red outlines","Gradient glass surfaces"};
     for(int i=0;i<options.length;i++){
       final int bit=1<<i;
       android.widget.Switch toggle=new android.widget.Switch(c);
