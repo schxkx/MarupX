@@ -22,7 +22,9 @@ final class MarupXOnlineCatalog {
       .setMessage("Fetch the public MarupX catalog from GitHub? GitHub receives your IP address. Catalog contents may change. Plugins are reviewed manually and installed disabled; no automatic execution.")
       .setNegativeButton("Cancel", null).setPositiveButton("Fetch", (d,w) -> fetch(c, selected)).show();
   }
+  private static final java.util.concurrent.atomic.AtomicBoolean FETCHING = new java.util.concurrent.atomic.AtomicBoolean();
   private static void fetch(Context c, Selected selected) {
+    if (!FETCHING.compareAndSet(false,true)) { android.widget.Toast.makeText(c,"Catalog is loading",android.widget.Toast.LENGTH_SHORT).show(); return; }
     Handler main = new Handler(Looper.getMainLooper());
     new Thread(() -> {
       HttpsURLConnection conn = null;
@@ -41,7 +43,7 @@ final class MarupXOnlineCatalog {
         final String[] names = new String[catalog.length()], entries = new String[catalog.length()];
         java.util.HashSet<String> ids = new java.util.HashSet<>();
         for (int i=0;i<catalog.length();i++) {
-          JSONObject item=catalog.getJSONObject(i);
+          JSONObject item=MarupXPluginCenter.parse(catalog.getJSONObject(i).toString());
           String id=item.getString("id"), name=item.getString("name");
           if (!id.matches("[a-zA-Z0-9._-]{1,48}") || !ids.add(id) || name.trim().isEmpty() || name.length()>80 || item.optInt("api")!=1) throw new IllegalStateException("Invalid catalog entry");
           entries[i]=item.toString(); if(entries[i].length()>49152) throw new IllegalStateException("Plugin too large");
@@ -50,7 +52,7 @@ final class MarupXOnlineCatalog {
         main.post(() -> { if (!active(c)) return; new AlertDialog.Builder(c).setTitle("MarupX online catalog · review required").setItems(names,(d,w)->selected.review(entries[w])).setNegativeButton("Close",null).show(); });
       } catch(Exception e) {
         main.post(() -> { if(active(c)) new AlertDialog.Builder(c).setTitle("Catalog unavailable").setMessage("Unable to load or validate the catalog. No plugin was installed.").setPositiveButton("OK",null).show(); });
-      } finally { if(conn!=null)conn.disconnect(); }
+      } finally { if(conn!=null)conn.disconnect(); FETCHING.set(false); }
     },"MarupX-Catalog").start();
   }
   private static boolean active(Context c) { return c instanceof Activity && !((Activity)c).isFinishing() && !((Activity)c).isDestroyed(); }
