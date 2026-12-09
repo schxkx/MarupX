@@ -38,9 +38,19 @@ final class MarupXGlassControls {
         public void onStopTrackingTouch(SeekBar b){}
       });
     }
+    final int[] flags={MarupXGlass.design()};
+    String[] options={"Blue-grey top bar","Lighter charcoal background","Retro corners","Bright blue outlines","Gradient glass surfaces"};
+    for(int i=0;i<options.length;i++){
+      final int bit=1<<i;
+      android.widget.Switch toggle=new android.widget.Switch(c);
+      toggle.setText(options[i]);toggle.setChecked((flags[0]&bit)!=0);
+      toggle.setOnCheckedChangeListener((v,checked)->{if(checked)flags[0]|=bit;else flags[0]&=~bit;});
+      panel.addView(toggle);
+    }
+    android.widget.ScrollView scroll=new android.widget.ScrollView(c);scroll.addView(panel);
     preview.run();
-    new AlertDialog.Builder(c).setTitle("Liquid Neon Glass").setView(panel).setNegativeButton("Cancel",null)
-      .setNeutralButton("Reset",(d,w)->{MarupXGlass.save(c,100,12,18);ThemeManager.instance().refreshMarupXGlass();refresh.run();})
-      .setPositiveButton("Apply",(d,w)->{MarupXGlass.save(c,values[0],values[1],values[2]);ThemeManager.instance().refreshMarupXGlass();refresh.run();}).show();
+    new AlertDialog.Builder(c).setTitle("Liquid Neon Glass").setView(scroll).setNegativeButton("Cancel",null)
+      .setNeutralButton("Reset",(d,w)->{MarupXGlass.saveDesign(c,0);MarupXGlass.save(c,100,12,18);ThemeManager.instance().refreshMarupXGlass();refresh.run();})
+      .setPositiveButton("Apply",(d,w)->{MarupXGlass.saveDesign(c,flags[0]);MarupXGlass.save(c,values[0],values[1],values[2]);ThemeManager.instance().refreshMarupXGlass();refresh.run();}).show();
   }
 }
