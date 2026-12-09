@@ -1884,6 +1884,20 @@ public class SettingsController extends ViewController<Void> implements
       panel.addView(mutedBadges);
       addMarupXMenuDivider(panel, density);
     }
+    if (category == 3) {
+      android.widget.Button stickers = new android.widget.Button(ctx);
+      stickers.setText("Sticker & emoji manager ›");
+      stickers.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(stickers, density);
+      stickers.setOnClickListener(v -> {
+        dialog.dismiss();
+        SettingsStickersAndEmojiController controller = new SettingsStickersAndEmojiController(context, tdlib);
+        controller.setArguments(this);
+        navigateTo(controller);
+      });
+      panel.addView(stickers);
+      addMarupXMenuDivider(panel, density);
+    }
     if (category == 9) {
       android.widget.Button saved = new android.widget.Button(ctx);
       saved.setText("Message bookmarks ›");
