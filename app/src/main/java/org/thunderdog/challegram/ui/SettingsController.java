@@ -1285,6 +1285,7 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, names);
     filter.setAdapter(adapter);
     filter.setSelection(gifs ? 6 : 0);
+    filter.setEnabled(!gifs);
     layout.addView(filter);
     new android.app.AlertDialog.Builder(ctx).setTitle(gifs ? "GIFs in your chats" : "Advanced global search")
       .setView(layout).setNegativeButton("Cancel", null).setPositiveButton("Search", (d,w) -> {
@@ -1698,8 +1699,8 @@ public class SettingsController extends ViewController<Void> implements
               names.add(categories[categoryIds[i]] + " / " + labels[i]); destinations.add(categoryIds[i]);
             }
           }
-          String[] extra = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center"};
-          int[] extraDest = {4,4,4,7,9,-2};
+          String[] extra = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center", "Chat folders", "Mini folders", "Folder badges", "Sticker & emoji manager", "Global GIF search", "Advanced global message search", "Time format", "Chat wallpaper", "Liquid Neon Glass"};
+          int[] extraDest = {4,4,4,7,9,-2,2,2,2,3,3,9,4,4,4};
           for (int i = 0; i < extra.length; i++) {
             if (extra[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
               names.add(extra[i]); destinations.add(extraDest[i]);
