@@ -510,7 +510,7 @@ public class SettingsController extends ViewController<Void> implements
         } else if (itemId == R.id.btn_devices) {
           hasError = sessions != null && sessions.incompleteLoginAttempts.length > 0;
         }
-        view.setIconColorId(hasProblem ? ColorId.iconNegative : ColorId.textLink);
+        view.setIconColorId(hasProblem ? ColorId.iconNegative : ColorId.icon);
         view.setUnreadCounter(hasError ? Tdlib.CHAT_FAILED : 0, false, isUpdate);
         if (itemId == R.id.btn_sourceCode) {
           PullRequest specificPullRequest = (PullRequest) item.getData();
