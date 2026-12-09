@@ -26,18 +26,12 @@ final class MarupXLoginArtwork {
   }
 
   static void styleProfileRow (View row) {
-    final float density = row.getResources().getDisplayMetrics().density;
-    android.graphics.drawable.GradientDrawable glass = MarupXGlass.surface(density, 26f, false);
-    android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
-    mask.setColor(0xffffffff);
-    mask.setCornerRadius(26f * density);
-    android.graphics.drawable.RippleDrawable ripple = new android.graphics.drawable.RippleDrawable(
-      android.content.res.ColorStateList.valueOf(MarupXGlassMath.alpha(MarupXGlass.accent(), 51)), glass, mask);
     int left = row.getPaddingLeft(), top = row.getPaddingTop();
     int right = row.getPaddingRight(), bottom = row.getPaddingBottom();
-    row.setBackground(new android.graphics.drawable.InsetDrawable(ripple,
-      Math.round(8f * density), Math.round(3f * density),
-      Math.round(8f * density), Math.round(3f * density)));
+    row.setBackground(new android.graphics.drawable.RippleDrawable(
+      android.content.res.ColorStateList.valueOf(0x22ffffff),
+      new android.graphics.drawable.ColorDrawable(0xb3111416),
+      new android.graphics.drawable.ColorDrawable(0xffffffff)));
     row.setPadding(left, top, right, bottom);
   }
 
