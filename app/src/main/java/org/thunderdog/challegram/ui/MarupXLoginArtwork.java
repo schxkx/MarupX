@@ -66,7 +66,7 @@ final class MarupXLoginArtwork {
     row.setBackground(new android.graphics.drawable.RippleDrawable(
       android.content.res.ColorStateList.valueOf(0x22ffffff),
       MarupXGlass.surface(row.getResources().getDisplayMetrics().density, 12f, false),
-      new android.graphics.drawable.ColorDrawable(0xffffffff)));
+      null));
     row.setPadding(left, top, right, bottom);
   }
 
@@ -74,7 +74,7 @@ final class MarupXLoginArtwork {
     final Bitmap bitmap;
     try (InputStream stream = root.getContext().getAssets().open("marupx_login.jpg")) {
       bitmap = BitmapFactory.decodeStream(stream);
-    } catch (IOException e) {
+    } catch (IOException | OutOfMemoryError e) {
       return false;
     }
     if (bitmap == null) return false;
