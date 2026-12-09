@@ -88,7 +88,7 @@ final class MarupXVoiceTools {
     });
     preview.setOnClickListener(v -> render.run());
     submit.setEnabled(false);
-    submit.setOnClickListener(v -> {if(rendered[0]==null||busy[0])return;File file=rendered[0];rendered[0]=null;dialog.dismiss();send.accept(file,duration[0]);});
+    submit.setOnClickListener(v -> {if(rendered[0]==null||busy[0])return;File file=rendered[0];rendered[0]=null;dialog.dismiss();try {send.accept(file,duration[0]);} catch (RuntimeException e) {file.delete();Toast.makeText(context,"Unable to send voice message",Toast.LENGTH_LONG).show();}});
   }
   private static final class PcmBuffer extends ByteArrayOutputStream {
     ByteBuffer buffer(){return ByteBuffer.wrap(buf,0,count).slice().order(ByteOrder.LITTLE_ENDIAN);}
@@ -110,9 +110,9 @@ final class MarupXVoiceTools {
         if(!inputEnd){int i=dec.dequeueInputBuffer(10000);if(i>=0){ByteBuffer b=dec.getInputBuffer(i);b.clear();int n=ex.readSampleData(b,0);if(n<0){dec.queueInputBuffer(i,0,0,0,MediaCodec.BUFFER_FLAG_END_OF_STREAM);inputEnd=true;}else{dec.queueInputBuffer(i,0,n,ex.getSampleTime(),0);ex.advance();}}}
         int o=dec.dequeueOutputBuffer(info,10000);
         if(o==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED){MediaFormat f=dec.getOutputFormat();rate=f.getInteger(MediaFormat.KEY_SAMPLE_RATE);channels=f.getInteger(MediaFormat.KEY_CHANNEL_COUNT);if(f.containsKey("pcm-encoding")&&f.getInteger("pcm-encoding")!=AudioFormat.ENCODING_PCM_16BIT)throw new IOException("Unsupported PCM format");}
-        else if(o>=0){ByteBuffer b=dec.getOutputBuffer(o);if(info.size>0){if((long)pcm.size()+info.size>LIMIT)throw new IOException("Audio too long");byte[] bytes=new byte[info.size];b.position(info.offset);b.limit(info.offset+info.size);b.get(bytes);pcm.write(bytes);}outputEnd=(info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0;dec.releaseOutputBuffer(o,false);}
+        else if(o>=0){ByteBuffer b=dec.getOutputBuffer(o);if(info.size>0){if(b==null||info.offset<0||info.size>b.capacity()-info.offset)throw new IOException("Invalid decoder output");if((long)pcm.size()+info.size>LIMIT)throw new IOException("Audio too long");byte[] bytes=new byte[info.size];b.position(info.offset);b.limit(info.offset+info.size);b.get(bytes);pcm.write(bytes);}outputEnd=(info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0;dec.releaseOutputBuffer(o,false);}
       }
-      if(rate<=0||channels<1||channels>8)throw new IOException("Unsupported audio layout");
+      if(rate<8000||rate>192000||channels<1||channels>8)throw new IOException("Unsupported audio layout");
       dec.release();dec=null;
       ByteBuffer samples=pcm.buffer();
       int frames=samples.remaining()/(2*channels),first=(int)Math.min(frames,from*rate),last=(int)Math.min(frames,to*rate);
@@ -127,11 +127,11 @@ final class MarupXVoiceTools {
       int pos=0,track=-1;inputEnd=false;outputEnd=false;deadline=System.nanoTime()+TimeUnit.MINUTES.toNanos(3);
       while(!outputEnd){
         if(Thread.currentThread().isInterrupted()||System.nanoTime()>deadline)throw new IOException("Encode timeout");
-        if(!inputEnd){int i=enc.dequeueInputBuffer(10000);if(i>=0){ByteBuffer b=enc.getInputBuffer(i);b.clear();int n=Math.min(b.remaining()&~1,mono.length-pos);long pts=pos/2L*1000000L/rate;if(n>0){b.put(mono,pos,n);enc.queueInputBuffer(i,0,n,pts,0);pos+=n;}else{enc.queueInputBuffer(i,0,0,pts,MediaCodec.BUFFER_FLAG_END_OF_STREAM);inputEnd=true;}}}
+        if(!inputEnd){int i=enc.dequeueInputBuffer(10000);if(i>=0){ByteBuffer b=enc.getInputBuffer(i);b.clear();int n=Math.min(b.remaining()&~1,mono.length-pos);if(n==0&&pos<mono.length)throw new IOException("Encoder input buffer too small");long pts=pos/2L*1000000L/rate;if(n>0){b.put(mono,pos,n);enc.queueInputBuffer(i,0,n,pts,0);pos+=n;}else{enc.queueInputBuffer(i,0,0,pts,MediaCodec.BUFFER_FLAG_END_OF_STREAM);inputEnd=true;}}}
         int o=enc.dequeueOutputBuffer(info,10000);if(o==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED){track=mux.addTrack(enc.getOutputFormat());mux.start();muxStarted=true;}
         else if(o>=0){if(info.size>0&&(info.flags&MediaCodec.BUFFER_FLAG_CODEC_CONFIG)==0){if(!muxStarted)throw new IOException("Encoder format unavailable");ByteBuffer b=enc.getOutputBuffer(o);b.position(info.offset);b.limit(info.offset+info.size);mux.writeSampleData(track,b,info);}outputEnd=(info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0;enc.releaseOutputBuffer(o,false);}
       }
-      if(!muxStarted)throw new IOException("Empty encoding");mux.stop();muxStarted=false;success=true;return new Result(file,Math.max(1,(int)Math.ceil(count/(double)rate)));
+      if(!muxStarted||pos!=mono.length)throw new IOException("Incomplete encoding");mux.stop();muxStarted=false;success=true;return new Result(file,Math.max(1,(int)Math.ceil(count/(double)rate)));
     }finally{ex.release();if(dec!=null)try{dec.release();}catch(Exception ignored){}if(enc!=null)try{enc.release();}catch(Exception ignored){}if(mux!=null)try{mux.release();}catch(Exception ignored){}if(!success&&file!=null)file.delete();}
   }
 }
