@@ -808,7 +808,7 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
       marupxGlassPaint.setStyle(Paint.Style.STROKE);
       marupxGlassPaint.setStrokeWidth(Screen.dp(1f));
       marupxGlassPaint.setColor(0xff77747c);
-      c.drawCircle(getAvatarLeft(chatListMode) + radius, getAvatarTop(chatListMode) + radius, radius - Screen.dp(.5f), marupxGlassPaint);
+      c.drawCircle(avatarLeft + radius, avatarTop + radius, radius - Screen.dp(.5f), marupxGlassPaint);
     }
 
     DrawAlgorithms.drawIcon(c, avatarReceiver, 315f, chat.getScheduleAnimator().getFloatValue(), Theme.fillingColor(), getSparseDrawable(R.drawable.baseline_watch_later_10, ColorId.badgeMuted), PorterDuffPaint.get(ColorId.badgeMuted, chat.getScheduleAnimator().getFloatValue()));
