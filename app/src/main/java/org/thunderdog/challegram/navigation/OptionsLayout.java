@@ -89,7 +89,11 @@ public class OptionsLayout extends LinearLayout implements Animated, RootFrameLa
       public void draw (@NonNull Canvas c) {
         View view = getChildAt(0);
         int height = view != null ? view.getMeasuredHeight() : 0;
-        if (height > 0)
+        if (height > 0 && forcedTheme == null && (Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b)) {
+          android.graphics.drawable.GradientDrawable glass = org.thunderdog.challegram.theme.MarupXGlass.surface(getResources().getDisplayMetrics().density, 16f, true);
+          glass.setBounds(0, height, getMeasuredWidth(), getMeasuredHeight());
+          glass.draw(c);
+        } else if (height > 0)
           c.drawRect(0, height, getMeasuredWidth(), getMeasuredHeight(), Paints.fillingPaint(forcedTheme != null ? forcedTheme.getColor(ColorId.filling) : Theme.getColor(ColorId.filling)));
       }
 
