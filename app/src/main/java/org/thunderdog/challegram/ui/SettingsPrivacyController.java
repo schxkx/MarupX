@@ -263,6 +263,9 @@ public class SettingsPrivacyController extends RecyclerViewController<SettingsPr
         android.graphics.drawable.BitmapDrawable artwork = new android.graphics.drawable.BitmapDrawable(recyclerView.getResources(), artworkBitmap);
         artwork.setGravity(android.view.Gravity.FILL);
         artwork.setAlpha(72);
+        android.graphics.ColorMatrix neutral = new android.graphics.ColorMatrix();
+        neutral.setSaturation(0.35f);
+        artwork.setColorFilter(new android.graphics.ColorMatrixColorFilter(neutral));
         recyclerView.setBackground(artwork);
       }
     } catch (java.io.IOException ignored) {}
