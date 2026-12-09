@@ -3202,6 +3202,9 @@ public abstract class ViewController<T> implements Future<View>, ThemeChangeList
         float w = image.getWidth() * scale, h = image.getHeight() * scale;
         float x = bounds.exactCenterX() - w / 2f, y = bounds.exactCenterY() - h / 2f;
         paint.setAlpha(32);
+        android.graphics.ColorMatrix neutral = new android.graphics.ColorMatrix();
+        neutral.setSaturation(0.35f);
+        paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(neutral));
         canvas.save();
         canvas.clipRect(bounds);
         canvas.drawBitmap(image, null, new android.graphics.RectF(x, y, x + w, y + h), paint);
