@@ -238,7 +238,7 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
         R.id.btn_float_newGroup,
         R.id.btn_float_newChat
       }, new int[]{
-        R.drawable.baseline_create_24,
+        R.drawable.baseline_add_24,
         R.drawable.baseline_lock_24,
         R.drawable.baseline_bullhorn_24,
         R.drawable.baseline_group_24,
@@ -964,13 +964,13 @@ public class MainController extends ViewPagerController<Void> implements Menu, M
     }
     if (hasFolders()) {
       if (composeWrap.getMainButtonId() != R.id.btn_float_compose) {
-        composeWrap.replaceMainButton(R.id.btn_float_compose, R.drawable.baseline_create_24);
+        composeWrap.replaceMainButton(R.id.btn_float_compose, R.drawable.baseline_add_24);
       }
       return;
     }
     switch (position) {
       case POSITION_CHATS: {
-        composeWrap.replaceMainButton(R.id.btn_float_compose, R.drawable.baseline_create_24);
+        composeWrap.replaceMainButton(R.id.btn_float_compose, R.drawable.baseline_add_24);
         break;
       }
       case POSITION_CALLS: {
