@@ -1272,6 +1272,69 @@ public class SettingsController extends ViewController<Void> implements
     }).setNegativeButton("Close", null).show();
   }
 
+  private void showMarupXGlobalSearch(android.content.Context ctx, android.app.Dialog parent, boolean gifs) {
+    android.widget.LinearLayout layout = new android.widget.LinearLayout(ctx);
+    layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+    android.widget.EditText query = new android.widget.EditText(ctx);
+    query.setSingleLine(true);
+    query.setHint("Search text or caption");
+    layout.addView(query);
+    android.widget.Spinner filter = new android.widget.Spinner(ctx);
+    String[] names = {"All messages", "Photos", "Videos", "Documents", "Music", "Voice notes", "GIFs"};
+    TdApi.SearchMessagesFilter[] filters = {null, new TdApi.SearchMessagesFilterPhoto(), new TdApi.SearchMessagesFilterVideo(), new TdApi.SearchMessagesFilterDocument(), new TdApi.SearchMessagesFilterAudio(), new TdApi.SearchMessagesFilterVoiceNote(), new TdApi.SearchMessagesFilterAnimation()};
+    android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(ctx, android.R.layout.simple_spinner_dropdown_item, names);
+    filter.setAdapter(adapter);
+    filter.setSelection(gifs ? 6 : 0);
+    layout.addView(filter);
+    new android.app.AlertDialog.Builder(ctx).setTitle(gifs ? "GIFs in your chats" : "Advanced global search")
+      .setView(layout).setNegativeButton("Cancel", null).setPositiveButton("Search", (d,w) -> {
+        String q = query.getText().toString().trim();
+        TdApi.SearchMessagesFilter selected = filters[filter.getSelectedItemPosition()];
+        if (q.isEmpty() && selected == null) {
+          android.widget.Toast.makeText(ctx, "Enter text or select a media filter.", android.widget.Toast.LENGTH_SHORT).show();
+          return;
+        }
+        searchMarupXGlobalPage(ctx, parent, q, selected, null, tdlib.myUserId());
+      }).show();
+  }
+
+  private void searchMarupXGlobalPage(android.content.Context ctx, android.app.Dialog parent, String query, TdApi.SearchMessagesFilter filter, String offset, long owner) {
+    tdlib.send(new TdApi.SearchMessages(null, query, offset, 30, filter, null, 0, 0), (TdApi.FoundMessages found, TdApi.Error error) -> tdlib.ui().post(() -> {
+      if (isDestroyed() || !parent.isShowing() || owner != tdlib.myUserId()) return;
+      if (error != null || found == null) {
+        new android.app.AlertDialog.Builder(ctx).setTitle("Search failed").setMessage(error != null ? error.message : "No response").setPositiveButton("OK", null).show();
+        return;
+      }
+      java.util.ArrayList<TdApi.Message> messages = new java.util.ArrayList<>();
+      java.util.ArrayList<String> labels = new java.util.ArrayList<>();
+      for (TdApi.Message message : found.messages) {
+        TdApi.Chat chat = tdlib.chat(message.chatId);
+        if (chat == null || chat.type instanceof TdApi.ChatTypeSecret) continue;
+        String snippet = message.content instanceof TdApi.MessageText ? ((TdApi.MessageText) message.content).text.text :
+          message.content instanceof TdApi.MessageAnimation ? ((TdApi.MessageAnimation) message.content).caption.text : "Media / message";
+        if (snippet.length() > 160) snippet = snippet.substring(0,160) + "…";
+        messages.add(message);
+        labels.add(chat.title + "\n" + snippet);
+      }
+      boolean more = found.nextOffset != null && !found.nextOffset.isEmpty() && !found.nextOffset.equals(offset);
+      if (more) labels.add("Load next page ›");
+      android.app.AlertDialog.Builder results = new android.app.AlertDialog.Builder(ctx).setTitle("Search results").setNegativeButton("Close", null);
+      if (labels.isEmpty()) results.setMessage("No results.");
+      else results.setItems(labels.toArray(new String[0]), (d,w) -> {
+        if (owner != tdlib.myUserId() || isDestroyed()) return;
+        if (w == messages.size() && more) {
+          searchMarupXGlobalPage(ctx, parent, query, filter, found.nextOffset, owner);
+        } else if (w < messages.size()) {
+          TdApi.Message message = messages.get(w);
+          parent.dismiss();
+          tdlib.ui().openChat(this, message.chatId, new TdlibUi.ChatOpenParameters().keepStack()
+            .highlightMessage(new tgx.td.MessageId(message.chatId, message.id)));
+        }
+      });
+      results.show();
+    }));
+  }
+
   // Back up only explicit booleans; never accounts, sessions, messages, notes or scripts.
   private static final String[] MARUPX_BACKUP_KEYS = {
     "chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads",
@@ -1896,6 +1959,15 @@ public class SettingsController extends ViewController<Void> implements
         navigateTo(controller);
       });
       panel.addView(stickers);
+      addMarupXMenuDivider(panel, density);
+    }
+    if (category == 9 || category == 3) {
+      android.widget.Button searchMessages = new android.widget.Button(ctx);
+      searchMessages.setText(category == 3 ? "Global GIF search ›" : "Advanced global message search ›");
+      searchMessages.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(searchMessages, density);
+      searchMessages.setOnClickListener(v -> showMarupXGlobalSearch(ctx, dialog, category == 3));
+      panel.addView(searchMessages);
       addMarupXMenuDivider(panel, density);
     }
     if (category == 9) {
