@@ -1363,16 +1363,18 @@ public class SettingsController extends ViewController<Void> implements
     button.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
     button.setMinHeight(Math.round(48f * density));
     button.setMinimumHeight(Math.round(48f * density));
-    button.setPadding(Math.round(8f * density), 0, Math.round(8f * density), 0);
+    button.setPadding(Math.round(16f * density), 0, Math.round(16f * density), 0);
+    button.setStateListAnimator(null);
+    button.setElevation(0f);
     button.setBackground(new android.graphics.drawable.RippleDrawable(
       android.content.res.ColorStateList.valueOf(0x2232fce2),
-      new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT),
+      new android.graphics.drawable.ColorDrawable(0xff111416),
       new android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)));
   }
 
   private static void addMarupXMenuDivider (android.widget.LinearLayout panel, float density) {
     android.view.View divider = new android.view.View(panel.getContext());
-    divider.setBackgroundColor(0xff252c30);
+    divider.setBackgroundColor(0xff08090a);
     panel.addView(divider, new android.widget.LinearLayout.LayoutParams(
       android.view.ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(density * 0.5f))));
   }
@@ -1410,8 +1412,8 @@ public class SettingsController extends ViewController<Void> implements
     panel.setOrientation(android.widget.LinearLayout.VERTICAL);
     panel.setPadding(pad, pad, pad, pad);
     android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
-    surface.setColor(menuPrefs.getBoolean("amoled", false) ? 0xff000000 : 0xff101416);
-    surface.setCornerRadius(14f * density);
+    surface.setColor(menuPrefs.getBoolean("amoled", true) ? 0xff000000 : 0xff101416);
+    surface.setCornerRadius(24f * density);
     scroll.setBackground(surface);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
@@ -1420,8 +1422,8 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.TextView heading = new android.widget.TextView(ctx);
     heading.setText(category < 0 ? "MarupX" : categories[category]);
     heading.setTextColor(0xfff0f8ff);
-    heading.setTextSize(20f);
-    heading.setPadding(0, pad / 2, 0, pad);
+    heading.setTextSize(28f);
+    heading.setPadding(pad, pad, pad, pad * 2);
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
 
@@ -1432,7 +1434,9 @@ public class SettingsController extends ViewController<Void> implements
       new int[] {org.thunderdog.challegram.theme.MarupXGlass.accent(), 0xffa0a5aa});
     if (category < 0) {
       android.widget.Button search = new android.widget.Button(ctx);
-      search.setText("Search MarupX settings");
+      search.setText("Search settings");
+      search.setCompoundDrawablesWithIntrinsicBounds(android.R.drawable.ic_menu_search, 0, 0, 0);
+      search.setCompoundDrawablePadding(pad);
       search.setAllCaps(false);
       search.setTextColor(0xffe6edef);
       styleMarupXMenuRow(search, density);
@@ -1654,6 +1658,8 @@ public class SettingsController extends ViewController<Void> implements
           }
         }
       });
+      toggle.setPadding(pad, Math.round(4f * density), pad, Math.round(4f * density));
+      toggle.setBackgroundColor(0xff111416);
       panel.addView(toggle);
       addMarupXMenuDivider(panel, density);
     }
@@ -1702,7 +1708,9 @@ public class SettingsController extends ViewController<Void> implements
           }
           if (button.isChecked() != marupxNativeFlag(nativeOption)) button.setChecked(marupxNativeFlag(nativeOption));
         });
-        panel.addView(toggle);
+        toggle.setPadding(pad, Math.round(4f * density), pad, Math.round(4f * density));
+      toggle.setBackgroundColor(0xff111416);
+      panel.addView(toggle);
       addMarupXMenuDivider(panel, density);
       }
     }
@@ -1761,8 +1769,8 @@ public class SettingsController extends ViewController<Void> implements
     panel.addView(footer);
     for (int i = 0; i < panel.getChildCount(); i++) {
       android.view.View child = panel.getChildAt(i);
-      if (child instanceof android.widget.Button) {
-        android.widget.Button control = (android.widget.Button) child;
+      if (child instanceof android.widget.Button || child instanceof android.widget.Switch) {
+        android.widget.TextView control = (android.widget.TextView) child;
         int height = Math.round((compactMenu ? 48f : 56f) * density);
         control.setMinHeight(height);
         control.setMinimumHeight(height);
@@ -1777,8 +1785,8 @@ public class SettingsController extends ViewController<Void> implements
     if (window != null) {
       window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
       android.util.DisplayMetrics metrics = ctx.getResources().getDisplayMetrics();
-      window.setLayout(Math.min(metrics.widthPixels - 2 * pad, Math.round(440f * density)),
-        Math.min(Math.round(metrics.heightPixels * 0.84f), Math.round(760f * density)));
+      window.setLayout(Math.min(metrics.widthPixels - 2 * pad, Math.round(560f * density)),
+        Math.min(Math.round(metrics.heightPixels * 0.92f), Math.round(760f * density)));
     }
   }
 
