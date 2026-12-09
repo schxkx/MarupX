@@ -1172,6 +1172,19 @@ public class MessagesController extends ViewController<MessagesController.Argume
     mediaButton.setColorFilter(Theme.iconColor());
     addThemeFilterListener(mediaButton, ColorId.icon);
     mediaButton.setOnClickListener(this);
+    mediaButton.setOnLongClickListener(v -> {
+      if (chat == null || isSecretChat() || inPreviewMode) return false;
+      new android.app.AlertDialog.Builder(context)
+        .setTitle("MarupX Audio Tools")
+        .setItems(new String[] {"Import audio / video as voice note"}, (d, which) -> {
+          Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+          picker.setType("*/*");
+          picker.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"audio/*", "video/mp4"});
+          picker.addCategory(Intent.CATEGORY_OPENABLE);
+          UI.startActivityForResult(picker, 19421);
+        }).show();
+      return true;
+    });
     mediaButton.setLayoutParams(lp);
 
 
@@ -10742,6 +10755,77 @@ public class MessagesController extends ViewController<MessagesController.Argume
       return;
     }
     switch (requestCode) {
+      case 19421: {
+        final Uri source = data != null ? data.getData() : null;
+        if (source == null || chat == null || isSecretChat() || inPreviewMode) return;
+        final long target = chat.id;
+        new android.app.AlertDialog.Builder(context)
+          .setTitle("Imported voice note")
+          .setMessage("Extract audio locally and send it as a voice note?")
+          .setNegativeButton(android.R.string.cancel, null)
+          .setPositiveButton("Send", (d, w) -> {
+            if (isDestroyed() || chat == null || chat.id != target) return;
+            final ReplyInfo reply = getCurrentReplyId();
+            final TdApi.InputMessageReplyTo replyTo = reply != null ? reply.toInputMessageReply() : null;
+            final TdApi.MessageTopic topic = getMessageTopicId(reply);
+            final TdApi.MessageSendOptions options = Td.newSendOptions(getInputSuggestedPostInfo(reply), obtainSilentMode());
+            Background.instance().post(() -> {
+              File output = null;
+              android.media.MediaExtractor extractor = new android.media.MediaExtractor();
+              android.media.MediaMuxer muxer = null;
+              try {
+                extractor.setDataSource(context, source, null);
+                int track = -1;
+                android.media.MediaFormat format = null;
+                for (int i = 0; i < extractor.getTrackCount(); i++) {
+                  android.media.MediaFormat candidate = extractor.getTrackFormat(i);
+                  String mime = candidate.getString(android.media.MediaFormat.KEY_MIME);
+                  if ("audio/mp4a-latm".equals(mime) || "audio/mpeg".equals(mime)) { track = i; format = candidate; break; }
+                }
+                if (track < 0 || format == null) throw new java.io.IOException("Only AAC or MP3 audio tracks are supported");
+                extractor.selectTrack(track);
+                boolean mp3 = "audio/mpeg".equals(format.getString(android.media.MediaFormat.KEY_MIME));
+                output = File.createTempFile("marupx_voice_", mp3 ? ".mp3" : ".m4a", context.getCacheDir());
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.allocate(1024 * 1024);
+                long lastTime = 0;
+                if (mp3) {
+                  try (java.io.FileOutputStream stream = new java.io.FileOutputStream(output)) {
+                    byte[] bytes = new byte[buffer.capacity()];
+                    int size;
+                    while ((size = extractor.readSampleData(buffer, 0)) > 0) {
+                      buffer.position(0); buffer.get(bytes, 0, size); stream.write(bytes, 0, size);
+                      lastTime = extractor.getSampleTime(); extractor.advance(); buffer.clear();
+                      if (output.length() > 100L * 1024 * 1024) throw new java.io.IOException("File too large");
+                    }
+                  }
+                } else {
+                  muxer = new android.media.MediaMuxer(output.getAbsolutePath(), android.media.MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                  int dest = muxer.addTrack(format); muxer.start();
+                  android.media.MediaCodec.BufferInfo info = new android.media.MediaCodec.BufferInfo();
+                  int size;
+                  while ((size = extractor.readSampleData(buffer, 0)) > 0) {
+                    lastTime = extractor.getSampleTime();
+                    info.set(0, size, lastTime, extractor.getSampleFlags());
+                    buffer.position(0); buffer.limit(size); muxer.writeSampleData(dest, buffer, info);
+                    extractor.advance(); buffer.clear();
+                    if (output.length() > 100L * 1024 * 1024) throw new java.io.IOException("File too large");
+                  }
+                  muxer.stop(); muxer.release(); muxer = null;
+                }
+                if (output.length() == 0) throw new java.io.IOException("Empty audio");
+                int duration = (int) Math.max(1, (lastTime + 999999L) / 1000000L);
+                tdlib.sendMessage(target, topic, replyTo, options, new TdApi.InputMessageVoiceNote(new TdApi.InputFileLocal(output.getAbsolutePath()), duration, new byte[0], null, null));
+              } catch (Exception error) {
+                if (output != null) output.delete();
+                UI.showToast("Audio import failed: " + error.getMessage(), Toast.LENGTH_LONG);
+              } finally {
+                extractor.release();
+                if (muxer != null) try { muxer.release(); } catch (Exception ignored) {}
+              }
+            });
+          }).show();
+        break;
+      }
       case Intents.ACTIVITY_RESULT_RESOLUTION_BOT: {
         getCurrentLocation(currentShareLocationDestroyKeyboard, googleClient);
         break;
