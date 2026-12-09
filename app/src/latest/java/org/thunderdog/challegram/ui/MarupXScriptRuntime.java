@@ -54,8 +54,13 @@ public final class MarupXScriptRuntime {
     invoke(c, name, id, source, true, "open", mode, snapshot, "null");
   }
   private static void invoke(Context c, String name, String id, String source, boolean ui, String event, String mode, String snapshot, String temporaryState) {
-    if (source.length() > 24576 || source.trim().isEmpty() || !enabled(c, id, source, mode)) return;
+    if (source.length() > 24576 || source.trim().isEmpty() || !enabled(c, id, source, mode)) {
+      log(c,id,"Invocation rejected");
+      Toast.makeText(c,"Plugin disabled or invalid.",Toast.LENGTH_SHORT).show();
+      return;
+    }
     if (!BUSY.compareAndSet(false, true)) {
+      log(c,id,"Busy: invocation rejected");
       Toast.makeText(c, "Another plugin is running.", Toast.LENGTH_SHORT).show(); return;
     }
     log(c,id,"Started");
@@ -106,7 +111,7 @@ public final class MarupXScriptRuntime {
         } catch (Exception e) {
           log(c,id,"UI/result failed: "+e.getClass().getSimpleName());
           String error = cut(String.valueOf(e.getMessage()), 512);
-          prefs(c).edit().putString("last_run", name + ": JavaScript failed").apply();
+          prefs(c).edit().putString("last_run", name + ": JavaScript failed").putString("last_error", name + ": " + e.getClass().getSimpleName()).apply();
           new AlertDialog.Builder(c).setTitle(name + " · Error").setMessage(error).setPositiveButton("OK",null).show();
         }
       });
@@ -130,11 +135,13 @@ public final class MarupXScriptRuntime {
       if (("heading".equals(type)||"text".equals(type)) && el.getString("text").length()>1024) throw new JSONException("Layout text too long.");
     }
     JSONArray buttons = screen.optJSONArray("buttons");
+    if (screen.has("buttons") && buttons == null) throw new JSONException("buttons must be an array.");
     int n = buttons == null ? 0 : buttons.length();
     if (n > 6) throw new JSONException("Maximum six buttons.");
     String[] labels = new String[n], events = new String[n];
     for (int i=0;i<n;i++) {
       JSONObject b = buttons.getJSONObject(i);
+      if (!(b.opt("label") instanceof String) || !(b.opt("event") instanceof String)) throw new JSONException("Invalid button fields.");
       labels[i] = b.getString("label"); events[i] = b.getString("event");
       if (labels[i].trim().isEmpty() || labels[i].length() > 60 || !events[i].matches("[a-zA-Z0-9._-]{1,48}") || "open".equals(events[i]))
         throw new JSONException("Invalid button.");
