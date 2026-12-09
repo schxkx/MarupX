@@ -257,6 +257,16 @@ public class SettingsPrivacyController extends RecyclerViewController<SettingsPr
 
     adapter.setItems(items, false);
     recyclerView.setAdapter(adapter);
+    try (java.io.InputStream artworkStream = recyclerView.getContext().getAssets().open("marupx_login.jpg")) {
+      android.graphics.Bitmap artworkBitmap = android.graphics.BitmapFactory.decodeStream(artworkStream);
+      if (artworkBitmap != null) {
+        android.graphics.drawable.BitmapDrawable artwork = new android.graphics.drawable.BitmapDrawable(recyclerView.getResources(), artworkBitmap);
+        artwork.setGravity(android.view.Gravity.FILL);
+        artwork.setAlpha(72);
+        recyclerView.setBackground(artwork);
+      }
+    } catch (java.io.IOException ignored) {}
+
 
     Log.ensureReturnType(TdApi.GetBlockedMessageSenders.class, TdApi.MessageSenders.class);
     tdlib.send(new TdApi.GetBlockedMessageSenders(new TdApi.BlockListMain(), 0, 1), (blockedSenders) -> runOnUiThreadOptional(() ->
