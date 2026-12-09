@@ -208,6 +208,9 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
     setGravity(Lang.gravity() | Gravity.TOP);
     setTypeface(Fonts.getRobotoRegular());
     setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+    if (Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b) {
+      setBackground(new android.graphics.drawable.InsetDrawable(org.thunderdog.challegram.theme.MarupXGlass.surface(getResources().getDisplayMetrics().density, 24f, true), Screen.dp(3f)));
+    }
     final int verticalPadding = Screen.dp(12f);
     if (Lang.rtl()) {
       setPadding(Screen.dp(55f), verticalPadding, Screen.dp(60f), verticalPadding);
