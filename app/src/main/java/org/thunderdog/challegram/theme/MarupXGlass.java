@@ -33,14 +33,25 @@ public final class MarupXGlass {
     c.getSharedPreferences(STORE,Context.MODE_PRIVATE).edit().putInt("neon",v.neon).putInt("transparency",v.transparency).putInt("radius",v.radius).apply();
     values=v;
   }
+  private static volatile int design = -1;
+  public static int design() {
+    int v=design;
+    if(v>=0)return v;
+    Context c=AppContext.get();
+    return c==null?0:(design=c.getSharedPreferences(STORE,Context.MODE_PRIVATE).getInt("design",0)&31);
+  }
+  public static void saveDesign(Context c,int flags) {
+    design=flags&31;
+    c.getSharedPreferences(STORE,Context.MODE_PRIVATE).edit().putInt("design",design).apply();
+  }
   public static int accent() { return MarupXGlassMath.neon(values().neon); }
   public static int color(int themeId,int colorId,int original) {
     if(themeId!=ThemeId.NIGHT_BLACK)return original;
     switch(colorId) {
       case ColorId.filling:
-      case ColorId.background:
+      case ColorId.background: return (design()&2)!=0?0xff20252b:0xff111416;
       case ColorId.headerBackground:
-      case ColorId.headerLightBackground: return 0xff111416;
+      case ColorId.headerLightBackground: return (design()&1)!=0?0xff253746:0xff111416;
       case ColorId.circleButtonRegular:
       case ColorId.circleButtonNewSecret:
       case ColorId.circleButtonNewChannel:
@@ -55,7 +66,7 @@ public final class MarupXGlass {
       case ColorId.bubbleIn_background:
       case ColorId.bubbleOut_background: return MarupXGlassMath.surface(original,values().transparency);
       case ColorId.bubbleIn_outline:
-      case ColorId.bubbleOut_outline: return 0x334a535b;
+      case ColorId.bubbleOut_outline: return (design()&8)!=0?MarupXGlassMath.alpha(accent(),180):0x334a535b;
       case ColorId.bubbleOut_ticksRead:
       case ColorId.ticksRead:
       case ColorId.chatSendButton:
@@ -88,17 +99,17 @@ public final class MarupXGlass {
   public static float property(int themeId,int id,float original) {
     if(themeId!=ThemeId.NIGHT_BLACK)return original;
     switch(id) {
-      case PropertyId.BUBBLE_CORNER: return values().radius;
-      case PropertyId.BUBBLE_CORNER_MERGED: return Math.min(6,values().radius);
+      case PropertyId.BUBBLE_CORNER: return (design()&4)!=0?6:values().radius;
+      case PropertyId.BUBBLE_CORNER_MERGED: return (design()&4)!=0?2:Math.min(6,values().radius);
       default:return original;
     }
   }
   public static GradientDrawable surface(float density,float radiusDp,boolean strong) {
     Values v=values();
     GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{
-      MarupXGlassMath.surface(0xff183c3a, v.transparency),MarupXGlassMath.surface(0xff060d0e,v.transparency/2)});
-    d.setCornerRadius(radiusDp*density);
-    d.setStroke(Math.max(1,Math.round(density*(strong?1f:.6f))),MarupXGlassMath.alpha(accent(),strong?190:136));
+      MarupXGlassMath.surface((design()&16)!=0?0xff344b60:0xff20252b, v.transparency),MarupXGlassMath.surface(0xff111416,v.transparency/2)});
+    d.setCornerRadius(((design()&4)!=0?4f:radiusDp)*density);
+    d.setStroke(Math.max(1,Math.round(density*(strong?1f:.6f))),(design()&8)!=0?MarupXGlassMath.alpha(accent(),190):0x334a535b);
     return d;
   }
 }
