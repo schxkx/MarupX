@@ -6131,6 +6131,8 @@ public class MessagesController extends ViewController<MessagesController.Argume
       } else if (id == R.id.btn_openIn) {
         if (selectedMessageTag != null) {
           TdApi.Document document = ((TdApi.MessageDocument) selectedMessage.getMessage().content).document;
+          if (!isSecretChat() && selectedMessage.canBeSaved() && "application/pdf".equalsIgnoreCase(document.mimeType)
+              && MarupXDocumentViewer.open(context(), new File(document.document.local.path))) return true;
           U.openFile(this, U.getFileName(document.document.local.path), new File(document.document.local.path), document.mimeType, 0);
         }
         return true;
