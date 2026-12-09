@@ -104,6 +104,7 @@ final class MarupXPluginCenter {
               .getMethod("run", Context.class, String.class, String.class, String.class, boolean.class)
               .invoke(null, context, name, pluginId, script, uiMode);
           } catch (ReflectiveOperationException | LinkageError e) {
+            store(context).edit().putString("last_error", name + ": runtime unavailable (" + e.getClass().getSimpleName() + ")").apply();
             Toast.makeText(context, "JavaScript runtime unavailable in this build.", Toast.LENGTH_LONG).show();
           }
         }).show();
@@ -186,6 +187,7 @@ final class MarupXPluginCenter {
             show(context, tdlib, back);
           }).show();
       } catch (JSONException e) {
+        store(context).edit().putString("last_error", "Import: " + e.getMessage()).apply();
         input.setError(e.getMessage());
       }
     }));
@@ -220,6 +222,43 @@ final class MarupXPluginCenter {
       new AlertDialog.Builder(context).setTitle("Bundled plugins").setItems(new String[] {"Hello MarupX", "Silent Send", "Reaction Shortcut", "Calculator demo", "Counter · custom plugin page", "Own profile snapshot", "Chat snapshot"},
         (d, which) -> importText(context, tdlib, dialog, back, entries[which])).setNegativeButton("Close", null).show();
     });
+    Switch developer = new Switch(context);
+    developer.setText("Developer mode · local tools");
+    developer.setTextColor(Color.WHITE);
+    developer.setChecked(store(context).getBoolean("developer_mode", false));
+    panel.addView(developer);
+    developer.setOnCheckedChangeListener((v, checked) -> {
+      store(context).edit().putBoolean("developer_mode", checked).apply();
+      dialog.dismiss();
+      show(context, tdlib, back);
+    });
+    if (developer.isChecked()) {
+      panel.addView(text(context, "Developer tools retain sandbox and permission checks.", 13));
+      button(context, panel, "SDK · API 1 reference", () -> new AlertDialog.Builder(context)
+        .setTitle("MarupX SDK API 1")
+        .setMessage("JSON fields: api, id, name, button, action, text. Actions: show_text, run_js, run_ui, run_profile_ui, run_chat_ui, toggle_silent_send, toggle_reaction_shortcut. Imported plugins start disabled. No unrestricted Telegram or Java access.")
+        .setPositiveButton("OK", null).show());
+      button(context, panel, "Reload installed plugin list", () -> {
+        dialog.dismiss();
+        show(context, tdlib, back);
+      });
+      button(context, panel, "Debug log · last error", () -> new AlertDialog.Builder(context)
+        .setTitle("Plugin diagnostics")
+        .setMessage("Last error: " + store(context).getString("last_error", "None") + "\nLast action: " + store(context).getString("last_run", "None"))
+        .setNeutralButton("Clear", (d,w) -> store(context).edit().remove("last_error").remove("last_run").apply())
+        .setPositiveButton("OK", null).show());
+      button(context, panel, "Plugin permissions", () -> {
+        JSONArray plugins = installed(context);
+        StringBuilder report = new StringBuilder();
+        for (int j = 0; j < plugins.length(); j++) {
+          JSONObject item = plugins.optJSONObject(j);
+          if (item != null) report.append(item.optString("name")).append(": ").append(permission(item)).append("\n\n");
+        }
+        new AlertDialog.Builder(context).setTitle("Declared permissions")
+          .setMessage(report.length() == 0 ? "No installed plugins." : report.toString())
+          .setPositiveButton("OK", null).show();
+      });
+    }
     Switch safeMode = new Switch(context);
     safeMode.setText("Safe mode · block plugin actions");
     safeMode.setTextColor(Color.WHITE);
