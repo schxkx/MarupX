@@ -1450,6 +1450,7 @@ public class SettingsController extends ViewController<Void> implements
   private static void addMarupXSection (android.widget.LinearLayout panel, String label, float density) {
     android.widget.TextView title = new android.widget.TextView(panel.getContext());
     title.setText(label);
+    title.setBackgroundColor(0xb3111416);
     title.setTextColor(0xff9aa7ad);
     title.setTextSize(12f);
     title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
@@ -1583,6 +1584,7 @@ public class SettingsController extends ViewController<Void> implements
     if (category < 0) {
       android.widget.TextView subtitle = new android.widget.TextView(ctx);
       subtitle.setText("Make Telegram yours");
+      subtitle.setBackgroundColor(0xb3111416);
       subtitle.setTextSize(14f);
       subtitle.setTextColor(0xff9aa7ad);
       subtitle.setPadding(pad, 0, pad, pad);
@@ -1606,7 +1608,7 @@ public class SettingsController extends ViewController<Void> implements
       search.setCompoundDrawablePadding(pad);
       search.setPadding(pad, pad, pad, pad);
       android.graphics.drawable.GradientDrawable searchSurface = new android.graphics.drawable.GradientDrawable();
-      searchSurface.setColor(0xff171c20);
+      searchSurface.setColor(0xb3111416);
       searchSurface.setCornerRadius(18f * density);
       search.setBackground(searchSurface);
       panel.addView(search);
@@ -1951,6 +1953,7 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.TextView footer = new android.widget.TextView(ctx);
     footer.setText("Developed by @marup");
     footer.setTextColor(0xff87949b);
+    footer.setBackgroundColor(0xb3111416);
     footer.setGravity(android.view.Gravity.CENTER);
     footer.setTextSize(12f);
     footer.setPadding(0, pad * 2, 0, pad);
