@@ -1433,6 +1433,7 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
     android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
     panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+    panel.setFocusableInTouchMode(true);
     panel.setPadding(pad, pad, pad, pad);
     android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
     surface.setColor(menuPrefs.getBoolean("amoled", true) ? 0xff000000 : 0xff101416);
@@ -1464,54 +1465,68 @@ public class SettingsController extends ViewController<Void> implements
       new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
       new int[] {org.thunderdog.challegram.theme.MarupXGlass.accent(), 0xffa0a5aa});
     if (category < 0) {
-      android.widget.Button search = new android.widget.Button(ctx);
-      search.setText("Search settings");
+      android.widget.EditText search = new android.widget.EditText(ctx);
+      search.setSingleLine(true);
+      search.setTextSize(15f);
+      search.setTextColor(0xfff0f8ff);
+      search.setHintTextColor(0xff9aa7ad);
+      search.setHint("Search settings");
+      search.setContentDescription("Search MarupX settings");
       search.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_search), null, null, null);
       search.setCompoundDrawablePadding(pad);
-      search.setAllCaps(false);
-      search.setTextColor(0xffe6edef);
-      styleMarupXMenuRow(search, density);
-      search.setOnClickListener(v -> {
-        android.widget.EditText query = new android.widget.EditText(ctx);
-        query.setSingleLine(true);
-        query.setHint("Search settings or categories");
-        new android.app.AlertDialog.Builder(ctx).setTitle("Search settings").setView(query)
-          .setNegativeButton("Cancel", null).setPositiveButton("Search", (d,w) -> {
-            String q = query.getText().toString().trim().toLowerCase(java.util.Locale.ROOT);
-            java.util.ArrayList<String> matches = new java.util.ArrayList<>();
-            java.util.ArrayList<Integer> destinations = new java.util.ArrayList<>();
-            for (int i = 0; i < categories.length; i++) {
-              if (categories[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
-                matches.add(categories[i]); destinations.add(i);
-              }
-            }
-            for (int i = 0; i < labels.length; i++) {
-              if (labels[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
-                matches.add(categories[categoryIds[i]] + " / " + labels[i]); destinations.add(categoryIds[i]);
-              }
-            }
-            String[] nativeNames = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center"};
-            int[] nativeDest = {4,4,4,7,9,-2};
-            for (int i = 0; i < nativeNames.length; i++) {
-              if (nativeNames[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
-                matches.add(nativeNames[i]); destinations.add(nativeDest[i]);
-              }
-            }
-            if (matches.isEmpty()) {
-              android.widget.Toast.makeText(ctx, "No matching settings.", android.widget.Toast.LENGTH_SHORT).show();
-              return;
-            }
-            new android.app.AlertDialog.Builder(ctx).setTitle("Search results")
-              .setItems(matches.toArray(new String[0]), (result, which) -> {
-                dialog.dismiss();
-                int dest = destinations.get(which);
-                if (dest == -2) MarupXPluginCenter.show(ctx, tdlib, () -> showMarupXSettings(view,-1));
-                else showMarupXSettings(view,dest);
-              }).setNegativeButton("Close",null).show();
-          }).show();
-      });
+      search.setPadding(pad, pad, pad, pad);
+      android.graphics.drawable.GradientDrawable searchSurface = new android.graphics.drawable.GradientDrawable();
+      searchSurface.setColor(0xff171c20);
+      searchSurface.setCornerRadius(18f * density);
+      search.setBackground(searchSurface);
       panel.addView(search);
-      addMarupXMenuDivider(panel, density);
+      android.widget.LinearLayout results = new android.widget.LinearLayout(ctx);
+      results.setOrientation(android.widget.LinearLayout.VERTICAL);
+      results.setVisibility(android.view.View.GONE);
+      panel.addView(results);
+      search.addTextChangedListener(new android.text.TextWatcher() {
+        public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+        public void onTextChanged(CharSequence text, int start, int before, int count) {
+          String q = text.toString().trim().toLowerCase(java.util.Locale.ROOT);
+          results.removeAllViews();
+          results.setVisibility(q.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+          if (q.isEmpty()) return;
+          java.util.ArrayList<String> names = new java.util.ArrayList<>();
+          java.util.ArrayList<Integer> destinations = new java.util.ArrayList<>();
+          for (int i = 0; i < categories.length; i++) {
+            if (categories[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
+              names.add(categories[i]); destinations.add(i);
+            }
+          }
+          for (int i = 0; i < labels.length; i++) {
+            if (labels[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
+              names.add(categories[categoryIds[i]] + " / " + labels[i]); destinations.add(categoryIds[i]);
+            }
+          }
+          String[] extra = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center"};
+          int[] extraDest = {4,4,4,7,9,-2};
+          for (int i = 0; i < extra.length; i++) {
+            if (extra[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
+              names.add(extra[i]); destinations.add(extraDest[i]);
+            }
+          }
+          if (names.isEmpty()) addMarupXSection(results, "No matching settings", density);
+          for (int i = 0; i < names.size(); i++) {
+            final int dest = destinations.get(i);
+            android.widget.Button row = new android.widget.Button(ctx);
+            row.setText(names.get(i));
+            row.setTextColor(0xffe6edef);
+            styleMarupXMenuRow(row, density);
+            row.setOnClickListener(v -> {
+              dialog.dismiss();
+              if (dest == -2) MarupXPluginCenter.show(ctx, tdlib, () -> showMarupXSettings(view, -1));
+              else showMarupXSettings(view, dest);
+            });
+            results.addView(row);
+          }
+        }
+        public void afterTextChanged(android.text.Editable text) {}
+      });
       addMarupXSection(panel, "PERSONALIZATION", density);
       android.widget.Button menuAppearance = new android.widget.Button(ctx);
       menuAppearance.setText("Menu appearance  ›");
@@ -1820,14 +1835,18 @@ public class SettingsController extends ViewController<Void> implements
     }
     dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
     dialog.setContentView(scroll);
+    panel.requestFocus();
     if (category >= 0) dialog.setOnCancelListener(d -> showMarupXSettings(view, -1));
     dialog.show();
     android.view.Window window = dialog.getWindow();
     if (window != null) {
       window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-      android.util.DisplayMetrics metrics = ctx.getResources().getDisplayMetrics();
-      window.setLayout(Math.min(metrics.widthPixels - 2 * pad, Math.round(560f * density)),
-        Math.min(Math.round(metrics.heightPixels * 0.92f), Math.round(760f * density)));
+      window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+      window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+      if (!Settings.instance().needReduceMotion()) {
+        panel.setAlpha(0f);
+        panel.animate().alpha(1f).setDuration(160L).start();
+      }
     }
   }
 
