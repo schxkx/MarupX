@@ -18,10 +18,10 @@ final class MarupXGlassControls {
     MarupXGlass.Values initial=MarupXGlass.values();
     final int[] values={initial.neon,initial.transparency,initial.radius};
     LinearLayout panel=new LinearLayout(c);panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(pad,pad,pad,pad);
-    TextView sample=new TextView(c);sample.setText("MarupX · Liquid Neon Glass  ✓✓");sample.setPadding(pad,pad,pad,pad);
+    TextView sample=new TextView(c);sample.setText("MarupX · Red Liquid Glass  ✓✓");sample.setPadding(pad,pad,pad,pad);
     Runnable preview=()->{
       int accent=MarupXGlassMath.neon(values[0]);
-      GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{MarupXGlassMath.surface(0xff183c3a,values[1]),0xff060d0e});
+      GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{MarupXGlassMath.surface(0xff591b24,values[1]),0xff0b0e13});
       d.setCornerRadius(values[2]*density);d.setStroke(Math.max(1,Math.round(density)),accent);
       sample.setTextColor(accent);sample.setBackground(d);
     };
@@ -49,7 +49,7 @@ final class MarupXGlassControls {
     }
     android.widget.ScrollView scroll=new android.widget.ScrollView(c);scroll.addView(panel);
     preview.run();
-    new AlertDialog.Builder(c).setTitle("Liquid Neon Glass").setView(scroll).setNegativeButton("Cancel",null)
+    new AlertDialog.Builder(c).setTitle("Red Liquid Glass").setView(scroll).setNegativeButton("Cancel",null)
       .setNeutralButton("Reset",(d,w)->{MarupXGlass.saveDesign(c,0);MarupXGlass.save(c,100,12,18);ThemeManager.instance().refreshMarupXGlass();refresh.run();})
       .setPositiveButton("Apply",(d,w)->{MarupXGlass.saveDesign(c,flags[0]);MarupXGlass.save(c,values[0],values[1],values[2]);ThemeManager.instance().refreshMarupXGlass();refresh.run();}).show();
   }
