@@ -42,11 +42,14 @@ final class MarupXPluginCenter {
     store(context).edit().putString("installed", list.toString()).apply();
   }
 
-  private static JSONObject parse (String source) throws JSONException {
+  static JSONObject parse (String source) throws JSONException {
     if (source.length() > MAX_SOURCE) throw new JSONException("Plugin exceeds 49152 characters.");
     JSONObject input = new JSONObject(source);
     if (!(input.opt("api") instanceof Integer) || input.optInt("api") != 1)
       throw new JSONException("Only plugin API 1 is supported.");
+    for (String key : new String[]{"id","name","button","action","text"}) {
+      if (!(input.opt(key) instanceof String)) throw new JSONException("Invalid string field: " + key);
+    }
     String id = input.getString("id"), name = input.getString("name");
     String button = input.getString("button"), action = input.getString("action");
     if (!id.matches("[a-zA-Z0-9._-]{1,48}") || name.trim().isEmpty() ||
@@ -54,7 +57,7 @@ final class MarupXPluginCenter {
       throw new JSONException("Invalid ID, name or button label.");
     String value = input.optString("text", "");
     boolean script = "run_js".equals(action) || "run_ui".equals(action) || "run_profile_ui".equals(action) || "run_chat_ui".equals(action);
-    if (script && value.trim().isEmpty()) throw new JSONException("Empty script.");
+    if ((script || "show_text".equals(action)) && value.trim().isEmpty()) throw new JSONException("Empty script.");
     if (value.length() > (script ? 24576 : 2048)) throw new JSONException("Text is too long.");
     if (!script && !"show_text".equals(action) && !"toggle_silent_send".equals(action) &&
         !"toggle_reaction_shortcut".equals(action))
