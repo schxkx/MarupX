@@ -100,6 +100,13 @@ public class HeaderEditText extends EmojiEditText implements ActionMode.Callback
     editText.setTextColor(Theme.getColor(ColorId.headerText));
     editText.setHintTextColor(ColorUtils.alphaColor(Theme.HEADER_TEXT_DECENT_ALPHA, Theme.getColor(ColorId.headerText)));
     editText.checkRtl();
+    if (Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b) {
+      int left = editText.getPaddingLeft(), top = editText.getPaddingTop();
+      int right = editText.getPaddingRight(), bottom = editText.getPaddingBottom();
+      editText.setBackground(new android.graphics.drawable.InsetDrawable(org.thunderdog.challegram.theme.MarupXGlass.surface(editText.getResources().getDisplayMetrics().density, 24f, true), Math.round(3f * editText.getResources().getDisplayMetrics().density)));
+      editText.setPadding(left, top, right, bottom);
+      editText.setHighlightColor(org.thunderdog.challegram.theme.MarupXGlassMath.alpha(org.thunderdog.challegram.theme.MarupXGlass.accent(), 100));
+    }
     if (themeProvider != null) {
       themeProvider.addThemeTextColorListener(editText, ColorId.headerText);
       themeProvider.addThemeHintTextColorListener(editText, ColorId.headerText).setAlpha(Theme.HEADER_TEXT_DECENT_ALPHA);
