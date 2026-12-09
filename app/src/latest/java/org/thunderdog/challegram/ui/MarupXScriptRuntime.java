@@ -24,6 +24,16 @@ public final class MarupXScriptRuntime {
   private static SharedPreferences prefs(Context c) {
     return c.getSharedPreferences("marupx_plugins_v1", Context.MODE_PRIVATE);
   }
+  private static synchronized void log(Context c, String id, String stage) {
+    // Store metadata only; never plugin output or Telegram snapshots.
+    JSONArray entries;
+    try { entries = new JSONArray(prefs(c).getString("runtime_log","[]")); }
+    catch (JSONException e) { entries = new JSONArray(); }
+    JSONArray next = new JSONArray();
+    for(int i=Math.max(0,entries.length()-49);i<entries.length();i++) next.put(entries.opt(i));
+    next.put(System.currentTimeMillis()+" · "+id+" · "+stage);
+    prefs(c).edit().putString("runtime_log",next.toString()).apply();
+  }
   private static boolean enabled(Context c, String id, String source, String mode) {
     if (prefs(c).getBoolean("safe_mode", false)) return false;
     try {
@@ -48,6 +58,7 @@ public final class MarupXScriptRuntime {
     if (!BUSY.compareAndSet(false, true)) {
       Toast.makeText(c, "Another plugin is running.", Toast.LENGTH_SHORT).show(); return;
     }
+    log(c,id,"Started");
     String state = temporaryState == null ? prefs(c).getString("state:" + id, "null") : temporaryState;
     String script = ui ? "JSON.stringify((function(input){\n\"use strict\";\n" + source +
       "\n})({event:" + JSONObject.quote(event) + ",state:JSON.parse(" + JSONObject.quote(state) + "),telegram:JSON.parse(" + JSONObject.quote(snapshot) + ")}))" : source;
@@ -69,7 +80,9 @@ public final class MarupXScriptRuntime {
         JavaScriptIsolate isolate = sandbox.createIsolate(limits);
         output = isolate.evaluateJavaScriptAsync(script).get(2, TimeUnit.SECONDS);
         success = true;
+        log(c,id,"Evaluation completed");
       } catch (Exception | LinkageError e) {
+        log(c,id,"Evaluation failed: "+e.getClass().getSimpleName());
         output = e.getClass().getSimpleName() + ": " + String.valueOf(e.getMessage());
       } finally {
         if (sandbox != null) {
@@ -91,6 +104,7 @@ public final class MarupXScriptRuntime {
           else new AlertDialog.Builder(c).setTitle(name + " · Result").setMessage(cut(result,2048)).setPositiveButton("OK",null).show();
           prefs(c).edit().putString("last_run", name + ": JavaScript completed").apply();
         } catch (Exception e) {
+          log(c,id,"UI/result failed: "+e.getClass().getSimpleName());
           String error = cut(String.valueOf(e.getMessage()), 512);
           prefs(c).edit().putString("last_run", name + ": JavaScript failed").apply();
           new AlertDialog.Builder(c).setTitle(name + " · Error").setMessage(error).setPositiveButton("OK",null).show();
@@ -105,6 +119,16 @@ public final class MarupXScriptRuntime {
     JSONObject screen = new JSONObject(result);
     Object rawTitle = screen.opt("title"), rawText = screen.opt("text");
     if (!(rawTitle instanceof String) || !(rawText instanceof String)) throw new JSONException("title and text must be strings.");
+    JSONArray elements = screen.optJSONArray("elements");
+    if (screen.has("elements") && elements == null) throw new JSONException("elements must be an array.");
+    if (elements != null && elements.length()>12) throw new JSONException("Maximum twelve layout elements.");
+    if (elements != null) for(int i=0;i<elements.length();i++){
+      JSONObject el=elements.getJSONObject(i);
+      String type=el.getString("type");
+      if (!("heading".equals(type)||"text".equals(type)||"divider".equals(type)||"progress".equals(type))) throw new JSONException("Unsupported layout element.");
+      if ("progress".equals(type) && (el.getInt("value")<0||el.getInt("value")>100)) throw new JSONException("Progress must be 0–100.");
+      if (("heading".equals(type)||"text".equals(type)) && el.getString("text").length()>1024) throw new JSONException("Layout text too long.");
+    }
     JSONArray buttons = screen.optJSONArray("buttons");
     int n = buttons == null ? 0 : buttons.length();
     if (n > 6) throw new JSONException("Maximum six buttons.");
@@ -119,12 +143,20 @@ public final class MarupXScriptRuntime {
     if (next.length() > 2048) throw new JSONException("State too large.");
     if (temporaryState == null) prefs(c).edit().putString("state:"+id,next).apply();
     AlertDialog.Builder builder = new AlertDialog.Builder(c).setTitle(name + " · " + cut((String)rawTitle,80)).setNegativeButton("Close",null);
-    if (n == 0) builder.setMessage(cut((String)rawText,2048));
-    if (n > 0) {
+    if (n == 0 && elements == null) builder.setMessage(cut((String)rawText,2048));
+    if (n > 0 || elements != null) {
       android.widget.LinearLayout panel = new android.widget.LinearLayout(c);
       panel.setOrientation(android.widget.LinearLayout.VERTICAL);
       int pad = Math.round(16*c.getResources().getDisplayMetrics().density); panel.setPadding(pad,pad,pad,pad);
       android.widget.TextView body = new android.widget.TextView(c); body.setText(cut((String)rawText,2048)); panel.addView(body);
+      if(elements!=null) for(int i=0;i<elements.length();i++){
+        JSONObject el=elements.getJSONObject(i);
+        switch(el.getString("type")){
+          case "divider": android.view.View line=new android.view.View(c);line.setBackgroundColor(0xff4a535b);panel.addView(line,new android.widget.LinearLayout.LayoutParams(-1,Math.max(1,pad/16)));break;
+          case "progress": android.widget.ProgressBar progress=new android.widget.ProgressBar(c,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(100);progress.setProgress(el.getInt("value"));panel.addView(progress);break;
+          default: android.widget.TextView text=new android.widget.TextView(c);text.setText(el.getString("text"));text.setTextSize("heading".equals(el.getString("type"))?20:15);text.setPadding(0,pad/2,0,pad/2);panel.addView(text);
+        }
+      }
       android.widget.ScrollView scroll = new android.widget.ScrollView(c); scroll.addView(panel);
       AlertDialog dialog = new AlertDialog.Builder(c).setTitle(name + " · " + cut((String)rawTitle,80)).setView(scroll).setNegativeButton("Close",null).create();
       for (int i=0;i<n;i++) { final int index=i; android.widget.Button b=new android.widget.Button(c); b.setText(labels[i]); b.setAllCaps(false); b.setOnClickListener(v->{dialog.dismiss();invoke(c,name,id,source,true,events[index],mode,snapshot,temporaryState == null ? null : next);}); panel.addView(b); }
