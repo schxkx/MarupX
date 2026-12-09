@@ -49,9 +49,9 @@ public final class MarupXGlass {
     if(themeId!=ThemeId.NIGHT_BLACK)return original;
     switch(colorId) {
       case ColorId.filling:
-      case ColorId.background: return (design()&2)!=0?0xff20252b:0xff111416;
+      case ColorId.background: return (design()&2)!=0?0xff20242b:0xff0b0e13;
       case ColorId.headerBackground:
-      case ColorId.headerLightBackground: return (design()&1)!=0?0xff253746:0xff111416;
+      case ColorId.headerLightBackground: return (design()&1)!=0?0xff35171c:0xff0b0e13;
       case ColorId.circleButtonRegular:
       case ColorId.circleButtonNewSecret:
       case ColorId.circleButtonNewChannel:
@@ -66,7 +66,7 @@ public final class MarupXGlass {
       case ColorId.bubbleIn_background:
       case ColorId.bubbleOut_background: return MarupXGlassMath.surface(original,values().transparency);
       case ColorId.bubbleIn_outline:
-      case ColorId.bubbleOut_outline: return (design()&8)!=0?MarupXGlassMath.alpha(accent(),180):0x334a535b;
+      case ColorId.bubbleOut_outline: return (design()&8)!=0?MarupXGlassMath.alpha(accent(),180):0x558a5960;
       case ColorId.bubbleOut_ticksRead:
       case ColorId.ticksRead:
       case ColorId.chatSendButton:
@@ -107,9 +107,9 @@ public final class MarupXGlass {
   public static GradientDrawable surface(float density,float radiusDp,boolean strong) {
     Values v=values();
     GradientDrawable d=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{
-      MarupXGlassMath.surface((design()&16)!=0?0xff344b60:0xff20252b, v.transparency),MarupXGlassMath.surface(0xff111416,v.transparency/2)});
+      MarupXGlassMath.surface((design()&16)!=0?0xff591b24:0xff20242b, v.transparency),MarupXGlassMath.surface(0xff0b0e13,v.transparency/2)});
     d.setCornerRadius(((design()&4)!=0?4f:radiusDp)*density);
-    d.setStroke(Math.max(1,Math.round(density*(strong?1f:.6f))),(design()&8)!=0?MarupXGlassMath.alpha(accent(),190):0x334a535b);
+    d.setStroke(Math.max(1,Math.round(density*(strong?1f:.6f))),(design()&8)!=0?MarupXGlassMath.alpha(accent(),190):0x558a5960);
     return d;
   }
 }
