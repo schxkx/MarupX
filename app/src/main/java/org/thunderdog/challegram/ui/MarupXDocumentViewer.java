@@ -49,12 +49,16 @@ final class MarupXDocumentViewer {
         Bitmap bitmap = Bitmap.createBitmap(Math.max(1,Math.round(page.getWidth()*scale)),Math.max(1,Math.round(page.getHeight()*scale)),Bitmap.Config.ARGB_8888);
         bitmap.eraseColor(Color.WHITE);
         try { page.render(bitmap,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY); }
-        catch (RuntimeException e) { bitmap.recycle(); throw e; }
+        catch (RuntimeException | OutOfMemoryError e) { bitmap.recycle(); throw e; }
         image.setImageBitmap(bitmap);
         if (current[0] != null) current[0].recycle();
         current[0] = bitmap;
         label.setText((index[0]+1)+" / "+renderer.getPageCount());
-      } catch (RuntimeException | OutOfMemoryError e) { label.setText("Unable to render page"); }
+      } catch (RuntimeException | OutOfMemoryError e) {
+        image.setImageDrawable(null);
+        if (current[0] != null) { current[0].recycle(); current[0] = null; }
+        label.setText("Unable to render page " + (index[0] + 1));
+      }
       prev.setEnabled(index[0]>0); next.setEnabled(index[0]+1<renderer.getPageCount());
     };
     prev.setOnClickListener(v -> { if(index[0]>0){index[0]--;render.run();} });
