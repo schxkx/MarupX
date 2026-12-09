@@ -62,6 +62,7 @@ public final class MarupXGlass {
       case ColorId.circleButtonNewSecretIcon:
       case ColorId.circleButtonNewChannelIcon:
       case ColorId.circleButtonNewGroupIcon:
+      case ColorId.circleButtonNewChatIcon:
       case ColorId.circleButtonActiveIcon: return accent();
       case ColorId.bubbleIn_background:
       case ColorId.bubbleOut_background: return MarupXGlassMath.surface(original,values().transparency);
@@ -83,7 +84,6 @@ public final class MarupXGlass {
       case ColorId.togglerActive:
       case ColorId.togglerPositive:
       case ColorId.circleButtonChatIcon:
-      case ColorId.online: return original;
       case ColorId.progress:
       case ColorId.bubbleIn_progress:
       case ColorId.bubbleOut_progress:
@@ -93,6 +93,7 @@ public final class MarupXGlass {
       case ColorId.unreadText:
       case ColorId.headerBadge:
       case ColorId.notificationLink: return accent();
+      case ColorId.online: return original;
       default:return original;
     }
   }
