@@ -67,7 +67,7 @@ final class MarupXVoiceTools {
               player[0].setDataSource(value.file.getAbsolutePath());player[0].setOnPreparedListener(p -> {if(player[0]==p&&!closed[0])p.start();});player[0].setOnErrorListener((p,what,extra) -> {if(player[0]==p){release.run();status.setText("Preview playback failed");}return true;});player[0].prepareAsync();
             }catch(Exception e){release.run();status.setText("Preview unavailable; rendered file ready");}
           });
-        }catch(Exception e){if(result!=null)result.delete();new Handler(Looper.getMainLooper()).post(() -> {busy[0]=false;worker[0]=null;if(!closed[0]){effect.setEnabled(true);start.setEnabled(true);end.setEnabled(true);stop.setEnabled(true);preview.setEnabled(true);status.setText("Audio error: "+e.getMessage());}});}
+        }catch(Exception | OutOfMemoryError e){if(result!=null)result.delete();new Handler(Looper.getMainLooper()).post(() -> {busy[0]=false;worker[0]=null;if(!closed[0]){effect.setEnabled(true);start.setEnabled(true);end.setEnabled(true);stop.setEnabled(true);preview.setEnabled(true);status.setText("Audio error: "+e.getMessage());}});}
       },"MarupXVoice");
       worker[0].start();
     };
@@ -90,6 +90,9 @@ final class MarupXVoiceTools {
     submit.setEnabled(false);
     submit.setOnClickListener(v -> {if(rendered[0]==null||busy[0])return;File file=rendered[0];rendered[0]=null;dialog.dismiss();send.accept(file,duration[0]);});
   }
+  private static final class PcmBuffer extends ByteArrayOutputStream {
+    ByteBuffer buffer(){return ByteBuffer.wrap(buf,0,count).slice().order(ByteOrder.LITTLE_ENDIAN);}
+  }
   private static final class Result {final File file;final int seconds;Result(File f,int s){file=f;seconds=s;}}
   private static Result convert(Context context,Uri uri,double from,double to,int mode)throws Exception{
     MediaExtractor ex=new MediaExtractor();MediaCodec dec=null,enc=null;MediaMuxer mux=null;File file=null;
@@ -99,7 +102,7 @@ final class MarupXVoiceTools {
       for(int i=0;i<ex.getTrackCount();i++){MediaFormat f=ex.getTrackFormat(i);String m=f.getString(MediaFormat.KEY_MIME);if(m!=null&&m.startsWith("audio/")){fmt=f;ex.selectTrack(i);break;}}
       if(fmt==null)throw new IOException("No audio track");
       dec=MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME));dec.configure(fmt,null,null,0);dec.start();
-      ByteArrayOutputStream pcm=new ByteArrayOutputStream();MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();
+      PcmBuffer pcm=new PcmBuffer();MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();
       boolean inputEnd=false,outputEnd=false;int rate=fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE),channels=fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
       long deadline=System.nanoTime()+TimeUnit.MINUTES.toNanos(3);
       while(!outputEnd){
@@ -111,8 +114,8 @@ final class MarupXVoiceTools {
       }
       if(rate<=0||channels<1||channels>8)throw new IOException("Unsupported audio layout");
       dec.release();dec=null;
-      byte[] raw=pcm.toByteArray();ByteBuffer samples=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-      int frames=raw.length/(2*channels),first=(int)Math.min(frames,from*rate),last=(int)Math.min(frames,to*rate);
+      ByteBuffer samples=pcm.buffer();
+      int frames=samples.remaining()/(2*channels),first=(int)Math.min(frames,from*rate),last=(int)Math.min(frames,to*rate);
       if(last<=first)throw new IOException("Empty trim");
       double speed=mode==1?0.78:mode==2?1.32:1;
       int count=(int)((last-first)/speed);if(count<1||count*2L>LIMIT)throw new IOException("Output too long");
