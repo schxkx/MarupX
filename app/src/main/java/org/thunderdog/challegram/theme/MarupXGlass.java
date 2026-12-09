@@ -83,7 +83,7 @@ public final class MarupXGlass {
       case ColorId.togglerActive:
       case ColorId.togglerPositive:
       case ColorId.circleButtonChatIcon:
-      case ColorId.online:
+      case ColorId.online: return original;
       case ColorId.progress:
       case ColorId.bubbleIn_progress:
       case ColorId.bubbleOut_progress:
