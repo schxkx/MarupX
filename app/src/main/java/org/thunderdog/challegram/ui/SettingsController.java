@@ -1357,14 +1357,57 @@ public class SettingsController extends ViewController<Void> implements
   }
 
   private static android.graphics.drawable.Drawable marupxRowIcon (android.content.Context ctx, int resource) {
-    android.graphics.drawable.Drawable icon = ctx.getDrawable(resource);
-    if (icon != null) {
-      icon = icon.mutate();
-      icon.setTint(0xffaab4bc);
-      int size = Math.round(22f * ctx.getResources().getDisplayMetrics().density);
-      icon.setBounds(0, 0, size, size);
-    }
+    final int size = Math.round(22f * ctx.getResources().getDisplayMetrics().density);
+    android.graphics.drawable.Drawable icon = new android.graphics.drawable.Drawable() {
+      private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+      @Override public void draw(android.graphics.Canvas canvas) {
+        canvas.save();
+        canvas.translate(getBounds().left, getBounds().top);
+        canvas.scale(getBounds().width() / 24f, getBounds().height() / 24f);
+        paint.setColor(0xffaab4bc);
+        paint.setStyle(android.graphics.Paint.Style.STROKE);
+        paint.setStrokeWidth(1.6f);
+        paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+        paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        if (resource == android.R.drawable.ic_menu_search) {
+          canvas.drawCircle(10, 10, 6, paint); canvas.drawLine(14.5f, 14.5f, 20, 20, paint);
+        } else if (resource == android.R.drawable.ic_lock_lock) {
+          canvas.drawRoundRect(5, 10, 19, 21, 3, 3, paint);
+          canvas.drawArc(8, 3, 16, 15, 180, 180, false, paint);
+        } else if (resource == android.R.drawable.ic_menu_view) {
+          android.graphics.Path p = new android.graphics.Path();
+          p.moveTo(2, 12); p.quadTo(12, -1, 22, 12); p.quadTo(12, 25, 2, 12);
+          canvas.drawPath(p, paint); canvas.drawCircle(12, 12, 3, paint);
+        } else if (resource == android.R.drawable.ic_menu_camera || resource == android.R.drawable.ic_menu_gallery) {
+          canvas.drawRoundRect(3, 5, 21, 19, 3, 3, paint); canvas.drawCircle(12, 12, 4, paint);
+        } else if (resource == android.R.drawable.ic_menu_myplaces) {
+          canvas.drawCircle(12, 7, 4, paint); canvas.drawArc(4, 13, 20, 25, 180, 180, false, paint);
+        } else if (resource == android.R.drawable.ic_menu_send) {
+          android.graphics.Path p = new android.graphics.Path();
+          p.moveTo(3, 4); p.lineTo(21, 12); p.lineTo(3, 20); p.lineTo(7, 12); p.close();
+          canvas.drawPath(p, paint); canvas.drawLine(7, 12, 21, 12, paint);
+        } else {
+          canvas.drawRoundRect(3, 4, 21, 20, 4, 4, paint);
+          for (int i = 0; i < 3; i++) {
+            float y = 8 + i * 4;
+            canvas.drawLine(7, y, 17, y, paint);
+          }
+        }
+        canvas.restore();
+      }
+      @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }
+      @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
+      @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    };
+    icon.setBounds(0, 0, size, size);
     return icon;
+  }
+
+  private static void animateMarupXSwitch (android.widget.Switch toggle) {
+    if (Settings.instance().needReduceMotion()) return;
+    toggle.animate().cancel();
+    toggle.setAlpha(0.78f);
+    toggle.animate().alpha(1f).setDuration(150L).start();
   }
 
   private static void styleMarupXMenuRow (android.widget.Button button, float density) {
@@ -1407,15 +1450,58 @@ public class SettingsController extends ViewController<Void> implements
     String[] keys = {"amoled", "compact", "large_text", "alphabetical"};
     boolean[] values = new boolean[keys.length];
     for (int i = 0; i < keys.length; i++) values[i] = prefs.getBoolean(keys[i], i == 1);
-    new android.app.AlertDialog.Builder(ctx).setTitle("Menu appearance")
-      .setMultiChoiceItems(labels, values, (d, which, checked) -> values[which] = checked)
-      .setNegativeButton("Cancel", null)
-      .setPositiveButton("Apply", (d, w) -> {
-        android.content.SharedPreferences.Editor editor = prefs.edit();
-        for (int i = 0; i < keys.length; i++) editor.putBoolean(keys[i], values[i]);
-        editor.apply();
-        refresh.run();
-      }).show();
+    float density = ctx.getResources().getDisplayMetrics().density;
+    int pad = Math.round(16f * density);
+    android.app.Dialog dialog = new android.app.Dialog(ctx);
+    dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+    android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
+    panel.setOrientation(android.widget.LinearLayout.VERTICAL);
+    panel.setPadding(pad, pad, pad, pad);
+    panel.setBackgroundColor(0xff08090a);
+    addMarupXSection(panel, "MENU APPEARANCE", density);
+    for (int i = 0; i < keys.length; i++) {
+      final int index = i;
+      android.widget.Switch toggle = new android.widget.Switch(ctx);
+      toggle.setText(labels[i]);
+      toggle.setTextColor(0xfff0f8ff);
+      toggle.setTextSize(15f);
+      toggle.setMinHeight(Math.round(52f * density));
+      toggle.setChecked(values[i]);
+      toggle.setThumbTintList(new android.content.res.ColorStateList(
+        new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
+        new int[] {org.thunderdog.challegram.theme.MarupXGlass.accent(), 0xffa0a5aa}));
+      toggle.setOnCheckedChangeListener((button, checked) -> {
+        values[index] = checked;
+        animateMarupXSwitch(toggle);
+      });
+      panel.addView(toggle);
+    }
+    android.widget.Button apply = new android.widget.Button(ctx);
+    apply.setText("Apply");
+    apply.setTextColor(0xff32fce2);
+    styleMarupXMenuRow(apply, density);
+    apply.setOnClickListener(v -> {
+      android.content.SharedPreferences.Editor editor = prefs.edit();
+      for (int i = 0; i < keys.length; i++) editor.putBoolean(keys[i], values[i]);
+      editor.apply();
+      dialog.dismiss();
+      refresh.run();
+    });
+    panel.addView(apply);
+    android.widget.Button cancel = new android.widget.Button(ctx);
+    cancel.setText("Cancel");
+    cancel.setTextColor(0xffaab4bc);
+    styleMarupXMenuRow(cancel, density);
+    cancel.setOnClickListener(v -> dialog.dismiss());
+    panel.addView(cancel);
+    android.widget.ScrollView scroll = new android.widget.ScrollView(ctx);
+    scroll.addView(panel);
+    dialog.setContentView(scroll);
+    dialog.show();
+    if (dialog.getWindow() != null) {
+      dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff08090a));
+      dialog.getWindow().setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
   }
 
   private void showMarupXSettings (View view, int category) {
@@ -1643,6 +1729,7 @@ public class SettingsController extends ViewController<Void> implements
         default: toggle.setChecked(prefs.getBoolean(keys[index], index == 0)); break;
       }
       toggle.setOnCheckedChangeListener((button, checked) -> {
+        animateMarupXSwitch(toggle);
         if (option == 4) {
           Settings.instance().setReduceMotion(checked);
         } else if (option == 5) {
@@ -1756,6 +1843,7 @@ public class SettingsController extends ViewController<Void> implements
         toggle.setMinHeight(Math.round(48f * density));
         toggle.setChecked(marupxNativeFlag(nativeOption));
         toggle.setOnCheckedChangeListener((button, checked) -> {
+        animateMarupXSwitch(toggle);
           switch (nativeOption) {
             case 0: Settings.instance().setUseSystemEmoji(checked); break;
             case 1: Settings.instance().setBigReactionsInChats(checked); break;
