@@ -1756,6 +1756,10 @@ public class ProfileController extends ViewController<ProfileController.Args> im
 
       @Override
       protected void setValuedSetting (ListItem item, SettingView view, boolean isUpdate) {
+        if ((Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b) &&
+            (item.getId() == R.id.btn_username || item.getId() == R.id.btn_phone || item.getId() == R.id.btn_description)) {
+          MarupXLoginArtwork.styleProfileRow(view);
+        }
         if (item.getViewType() == ListItem.TYPE_INFO_MULTILINE) {
           view.setAllowMultiLineName(item.getId() == R.id.btn_username);
         }
