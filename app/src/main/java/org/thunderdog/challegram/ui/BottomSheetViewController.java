@@ -77,9 +77,22 @@ public abstract class BottomSheetViewController<T> extends ViewPagerController<T
     headerView = onCreateHeaderView();
 
     contentView = new RelativeLayout(context) {
+      private android.graphics.drawable.GradientDrawable glass;
+      private int glassKey = -1;
       @Override
       protected void onDraw (Canvas canvas) {
-        canvas.drawRect(0, headerTranslationY, getMeasuredWidth(), getMeasuredHeight(), Paints.fillingPaint(Theme.getColor(getBackgroundColorId())));
+        if (Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b) {
+          org.thunderdog.challegram.theme.MarupXGlass.Values v = org.thunderdog.challegram.theme.MarupXGlass.values();
+          int key = v.neon | (v.transparency << 8) | (org.thunderdog.challegram.theme.MarupXGlass.design() << 16);
+          if (glass == null || key != glassKey) {
+            glass = org.thunderdog.challegram.theme.MarupXGlass.surface(getResources().getDisplayMetrics().density, 20f, true);
+            glassKey = key;
+          }
+          glass.setBounds(0, Math.round(headerTranslationY), getMeasuredWidth(), getMeasuredHeight());
+          glass.draw(canvas);
+        } else {
+          canvas.drawRect(0, headerTranslationY, getMeasuredWidth(), getMeasuredHeight(), Paints.fillingPaint(Theme.getColor(getBackgroundColorId())));
+        }
         super.onDraw(canvas);
       }
 
