@@ -37,10 +37,25 @@ public final class MarupXGlass {
   public static int color(int themeId,int colorId,int original) {
     if(themeId!=ThemeId.NIGHT_BLACK)return original;
     switch(colorId) {
+      case ColorId.filling:
+      case ColorId.background:
+      case ColorId.headerBackground:
+      case ColorId.headerLightBackground: return 0xff111416;
+      case ColorId.circleButtonRegular:
+      case ColorId.circleButtonNewSecret:
+      case ColorId.circleButtonNewChannel:
+      case ColorId.circleButtonNewGroup:
+      case ColorId.circleButtonNewChat:
+      case ColorId.circleButtonActive: return 0xb3111416;
+      case ColorId.circleButtonRegularIcon:
+      case ColorId.circleButtonNewSecretIcon:
+      case ColorId.circleButtonNewChannelIcon:
+      case ColorId.circleButtonNewGroupIcon:
+      case ColorId.circleButtonActiveIcon: return accent();
       case ColorId.bubbleIn_background:
       case ColorId.bubbleOut_background: return MarupXGlassMath.surface(original,values().transparency);
-      case ColorId.bubbleIn_outline: return MarupXGlassMath.alpha(accent(),145);
-      case ColorId.bubbleOut_outline:
+      case ColorId.bubbleIn_outline:
+      case ColorId.bubbleOut_outline: return 0x334a535b;
       case ColorId.bubbleOut_ticksRead:
       case ColorId.ticksRead:
       case ColorId.chatSendButton:
@@ -57,7 +72,6 @@ public final class MarupXGlass {
       case ColorId.togglerActive:
       case ColorId.togglerPositive:
       case ColorId.circleButtonChatIcon:
-      case ColorId.circleButtonActive:
       case ColorId.online:
       case ColorId.progress:
       case ColorId.bubbleIn_progress:
