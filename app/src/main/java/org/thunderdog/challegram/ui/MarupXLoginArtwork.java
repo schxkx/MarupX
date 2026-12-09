@@ -44,7 +44,7 @@ final class MarupXLoginArtwork {
           if ((flags & 16) != 0) {
             paint.setColor(0xffffffff);
             paint.setShader(new android.graphics.LinearGradient(rect.left,rect.top,rect.right,rect.bottom,
-              new int[]{accent,0xff45515c,0xffb7d9f4},null,android.graphics.Shader.TileMode.CLAMP));
+              new int[]{accent,0xff55434a,0xffe6a4aa},null,android.graphics.Shader.TileMode.CLAMP));
             paint.setStrokeWidth(density);
             canvas.drawRoundRect(rect,radius,radius,paint);
             paint.setShader(null);
@@ -65,7 +65,7 @@ final class MarupXLoginArtwork {
     int right = row.getPaddingRight(), bottom = row.getPaddingBottom();
     row.setBackground(new android.graphics.drawable.RippleDrawable(
       android.content.res.ColorStateList.valueOf(0x22ffffff),
-      new android.graphics.drawable.ColorDrawable(0xb3111416),
+      MarupXGlass.surface(row.getResources().getDisplayMetrics().density, 12f, false),
       new android.graphics.drawable.ColorDrawable(0xffffffff)));
     row.setPadding(left, top, right, bottom);
   }
