@@ -1981,6 +1981,21 @@ public class SettingsController extends ViewController<Void> implements
       addMarupXMenuDivider(panel, density);
     }
     if (category == 4) {
+      android.widget.Button time = new android.widget.Button(ctx);
+      time.setText("Time format ›");
+      time.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(time, density);
+      time.setOnClickListener(v -> {
+        android.content.SharedPreferences timePrefs = ctx.getSharedPreferences("marupx_time",0);
+        new android.app.AlertDialog.Builder(ctx).setTitle("Time format")
+          .setSingleChoiceItems(new String[]{"System default","24-hour","12-hour","24-hour with seconds","12-hour with seconds"},timePrefs.getInt("format",0),(d,w)->{
+            timePrefs.edit().putInt("format",w).apply();
+            d.dismiss();
+            android.widget.Toast.makeText(ctx,"Reopen chats or restart to refresh cached timestamps.",android.widget.Toast.LENGTH_LONG).show();
+          }).setNegativeButton("Cancel",null).show();
+      });
+      panel.addView(time);
+      addMarupXMenuDivider(panel, density);
       android.widget.Button wallpaper = new android.widget.Button(ctx);
       wallpaper.setText("Chat wallpaper ›");
       wallpaper.setTextColor(0xffe6edef);
