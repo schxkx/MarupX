@@ -1356,6 +1356,17 @@ public class SettingsController extends ViewController<Void> implements
     showMarupXSettings(view, -1);
   }
 
+  private static android.graphics.drawable.Drawable marupxRowIcon (android.content.Context ctx, int resource) {
+    android.graphics.drawable.Drawable icon = ctx.getDrawable(resource);
+    if (icon != null) {
+      icon = icon.mutate();
+      icon.setTint(0xffaab4bc);
+      int size = Math.round(22f * ctx.getResources().getDisplayMetrics().density);
+      icon.setBounds(0, 0, size, size);
+    }
+    return icon;
+  }
+
   private static void styleMarupXMenuRow (android.widget.Button button, float density) {
     button.setAllCaps(false);
     button.setTextSize(15f);
@@ -1398,6 +1409,7 @@ public class SettingsController extends ViewController<Void> implements
 
   private void showMarupXSettings (View view, int category) {
     final String[] categories = {"Privacy & Security", "Ghost Mode", "Chats & Gestures", "Media & Downloads", "Appearance", "Performance", "Profile", "Camera", "Calls & Browser", "Message Tools", "Groups & Forums", "Message Box Buttons", "Backup & Restore"};
+    final int[] categoryIcons = {android.R.drawable.ic_lock_lock, android.R.drawable.ic_menu_view, android.R.drawable.ic_menu_send, android.R.drawable.ic_menu_gallery, android.R.drawable.ic_menu_edit, android.R.drawable.ic_menu_manage, android.R.drawable.ic_menu_myplaces, android.R.drawable.ic_menu_camera, android.R.drawable.ic_menu_call, android.R.drawable.ic_menu_agenda, android.R.drawable.ic_menu_sort_by_size, android.R.drawable.ic_menu_more, android.R.drawable.ic_menu_save};
     final int[] categoryIds = {0, 1, 1, 1, 5, 6, 6, 2, 4, 3, 2, 2, 2, 3, 3, 3, 4, 2, 2, 2, 2, 7, 3, 4, 8, 8, 8, 7, 1, 1, 9, 9, 9, 10, 9, 9, 9, 9, 9, 9, 11, 11, 11, 9, 9, 9, 9, 10, 1, 9, 9};
     android.content.Context ctx = view.getContext();
     android.content.SharedPreferences prefs = ctx.getSharedPreferences("marupx_settings", android.content.Context.MODE_PRIVATE);
@@ -1435,7 +1447,7 @@ public class SettingsController extends ViewController<Void> implements
     if (category < 0) {
       android.widget.Button search = new android.widget.Button(ctx);
       search.setText("Search settings");
-      search.setCompoundDrawablesWithIntrinsicBounds(android.R.drawable.ic_menu_search, 0, 0, 0);
+      search.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_search), null, null, null);
       search.setCompoundDrawablePadding(pad);
       search.setAllCaps(false);
       search.setTextColor(0xffe6edef);
@@ -1483,6 +1495,8 @@ public class SettingsController extends ViewController<Void> implements
       addMarupXMenuDivider(panel, density);
       android.widget.Button menuAppearance = new android.widget.Button(ctx);
       menuAppearance.setText("Menu appearance  ›");
+      menuAppearance.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_preferences), null, null, null);
+      menuAppearance.setCompoundDrawablePadding(pad);
       menuAppearance.setTextColor(0xffe6edef);
       styleMarupXMenuRow(menuAppearance, density);
       menuAppearance.setOnClickListener(v -> showMarupXMenuPreferences(ctx, () -> {
@@ -1500,6 +1514,8 @@ public class SettingsController extends ViewController<Void> implements
         final int destination = index;
         android.widget.Button entry = new android.widget.Button(ctx);
         entry.setText(categories[index] + "  ›");
+        entry.setCompoundDrawablesRelative(marupxRowIcon(ctx, categoryIcons[index]), null, null, null);
+        entry.setCompoundDrawablePadding(pad);
         entry.setAllCaps(false);
         entry.setTextColor(0xffe6edef);
         entry.setMinHeight(Math.round(48f * density));
@@ -1515,6 +1531,8 @@ public class SettingsController extends ViewController<Void> implements
     if (category < 0) {
       android.widget.Button plugins = new android.widget.Button(ctx);
       plugins.setText("Plugin Center  ›");
+      plugins.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_manage), null, null, null);
+      plugins.setCompoundDrawablePadding(pad);
       plugins.setAllCaps(false);
       plugins.setTextColor(0xffe6edef);
       styleMarupXMenuRow(plugins, density);
