@@ -2110,7 +2110,15 @@ public class Lang {
   }
   public static String time (long unixTime, TimeUnit unit) {
     long timeMs = unit.toMillis(unixTime);
-    return systemTime(timeMs, STYLE_SHORT, "h:mm a", "H:mm");
+    android.content.Context context = AppContext.get();
+    int mode = context == null ? 0 : context.getSharedPreferences("marupx_time", 0).getInt("format",0);
+    switch(mode) {
+      case 1: return dateFormat("HH:mm",timeMs);
+      case 2: return dateFormat("h:mm a",timeMs);
+      case 3: return dateFormat("HH:mm:ss",timeMs);
+      case 4: return dateFormat("h:mm:ss a",timeMs);
+      default: return systemTime(timeMs, STYLE_SHORT, "h:mm a", "H:mm");
+    }
   }
 
   public static String hour (long unixTime, TimeUnit unit) {
