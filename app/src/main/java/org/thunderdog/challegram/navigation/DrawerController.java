@@ -365,8 +365,19 @@ public class DrawerController extends ViewController<Void> implements
     });
     recyclerView.setItemAnimator(null);
     recyclerView.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-    ViewSupport.setThemedBackground(recyclerView, ColorId.filling, this);
-    addThemeFillingColorListener(recyclerView);
+    recyclerView.setBackgroundColor(0xff111416);
+    try (java.io.InputStream stream = context.getAssets().open("marupx_login.jpg")) {
+      android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(stream);
+      if (bitmap != null) {
+        android.graphics.drawable.BitmapDrawable image = new android.graphics.drawable.BitmapDrawable(context.getResources(), bitmap);
+        image.setGravity(android.view.Gravity.FILL);
+        image.setAlpha(72);
+        recyclerView.setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{
+          new android.graphics.drawable.ColorDrawable(0xff111416), image,
+          new android.graphics.drawable.ColorDrawable(0xb3111416)
+        }));
+      }
+    } catch (java.io.IOException ignored) {}
     recyclerView.setLayoutManager(new LinearLayoutManager(context, RecyclerView.VERTICAL, false));
     recyclerView.setAdapter(adapter);
     recyclerView.setLayoutParams(params);
