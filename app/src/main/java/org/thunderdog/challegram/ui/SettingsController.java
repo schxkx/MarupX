@@ -1520,10 +1520,10 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.LinearLayout panel = new android.widget.LinearLayout(ctx);
     panel.setOrientation(android.widget.LinearLayout.VERTICAL);
     panel.setFocusableInTouchMode(true);
-    panel.setPadding(pad, pad, pad, pad);
+    panel.setPadding(0, 0, 0, pad);
     android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
     surface.setColor(menuPrefs.getBoolean("amoled", true) ? 0xff000000 : 0xff101416);
-    surface.setCornerRadius(24f * density);
+    surface.setCornerRadius(0f);
     scroll.setBackground(surface);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
@@ -1532,10 +1532,27 @@ public class SettingsController extends ViewController<Void> implements
     android.widget.TextView heading = new android.widget.TextView(ctx);
     heading.setText(category < 0 ? "MarupX" : categories[category]);
     heading.setTextColor(0xfff0f8ff);
-    heading.setTextSize(28f);
+    heading.setTextSize(20f);
     heading.setPadding(pad, pad, pad, pad * 2);
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-    panel.addView(heading);
+    android.widget.LinearLayout page = new android.widget.LinearLayout(ctx);
+    page.setOrientation(android.widget.LinearLayout.VERTICAL);
+    page.setBackgroundColor(0xff08090a);
+    android.widget.LinearLayout toolbar = new android.widget.LinearLayout(ctx);
+    toolbar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+    toolbar.setBackgroundColor(0xff111416);
+    android.widget.Button back = new android.widget.Button(ctx);
+    back.setText("‹");
+    back.setTextSize(32f);
+    back.setTextColor(0xfff0f8ff);
+    back.setContentDescription("Back");
+    back.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+    back.setOnClickListener(v -> { dialog.dismiss(); if (category >= 0) showMarupXSettings(view, -1); });
+    toolbar.addView(back, new android.widget.LinearLayout.LayoutParams(Math.round(56f * density), Math.round(56f * density)));
+    heading.setPadding(0, 0, pad, 0);
+    toolbar.addView(heading, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    page.addView(toolbar, new android.widget.LinearLayout.LayoutParams(-1, Math.round(56f * density)));
+    page.addView(scroll, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
     if (category < 0) {
       android.widget.TextView subtitle = new android.widget.TextView(ctx);
       subtitle.setText("Make Telegram yours");
@@ -1922,13 +1939,14 @@ public class SettingsController extends ViewController<Void> implements
       }
     }
     dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-    dialog.setContentView(scroll);
+    dialog.setContentView(page);
     panel.requestFocus();
     if (category >= 0) dialog.setOnCancelListener(d -> showMarupXSettings(view, -1));
     dialog.show();
     android.view.Window window = dialog.getWindow();
     if (window != null) {
-      window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+      window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff08090a));
+      window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
       window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
       window.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT);
       if (!Settings.instance().needReduceMotion()) {
