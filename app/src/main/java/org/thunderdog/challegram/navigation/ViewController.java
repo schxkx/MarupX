@@ -3163,6 +3163,12 @@ public abstract class ViewController<T> implements Future<View>, ThemeChangeList
   public final View getValue () {
     if (contentView == null) {
       contentView = onCreateView(context());
+      // Scope artwork to settings controllers; never decorate the chat list or conversations.
+      String controllerName = getClass().getSimpleName();
+      if (controllerName.startsWith("Settings") || controllerName.equals("EditBioController")
+          || controllerName.equals("EditNameController") || controllerName.equals("EditUsernameController")) {
+        applyMarupXSettingsArtwork(contentView);
+      }
       contentView.setTag(this);
       if (tdlib != null) {
         tdlib.incrementUiReferenceCount();
@@ -3170,6 +3176,47 @@ public abstract class ViewController<T> implements Future<View>, ThemeChangeList
       subscribeToNeededUpdates();
     }
     return contentView;
+  }
+
+  private static final class MarupXSettingsArtworkCache {
+    static java.lang.ref.WeakReference<android.graphics.Bitmap> bitmap = new java.lang.ref.WeakReference<>(null);
+  }
+
+  private static void applyMarupXSettingsArtwork (View root) {
+    android.graphics.Bitmap bitmap = MarupXSettingsArtworkCache.bitmap.get();
+    if (bitmap == null) {
+      try (java.io.InputStream stream = root.getContext().getAssets().open("marupx_login.jpg")) {
+        bitmap = android.graphics.BitmapFactory.decodeStream(stream);
+      } catch (java.io.IOException ignored) { return; }
+      if (bitmap == null) return;
+      MarupXSettingsArtworkCache.bitmap = new java.lang.ref.WeakReference<>(bitmap);
+    }
+    final android.graphics.Bitmap image = bitmap;
+    // A faint non-interactive decoration remains visible even over opaque native list rows.
+    android.graphics.drawable.Drawable artwork = new android.graphics.drawable.Drawable() {
+      private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
+      @Override public void draw(android.graphics.Canvas canvas) {
+        android.graphics.Rect bounds = getBounds();
+        if (bounds.isEmpty()) return;
+        float scale = Math.max(bounds.width() / (float) image.getWidth(), bounds.height() / (float) image.getHeight());
+        float w = image.getWidth() * scale, h = image.getHeight() * scale;
+        float x = bounds.exactCenterX() - w / 2f, y = bounds.exactCenterY() - h / 2f;
+        paint.setAlpha(32);
+        canvas.save();
+        canvas.clipRect(bounds);
+        canvas.drawBitmap(image, null, new android.graphics.RectF(x, y, x + w, y + h), paint);
+        canvas.restore();
+      }
+      @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }
+      @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
+      @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    };
+    artwork.setBounds(0, 0, root.getWidth(), root.getHeight());
+    root.getOverlay().add(artwork);
+    root.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+      artwork.setBounds(0, 0, right - left, bottom - top);
+      v.invalidate();
+    });
   }
 
   public static @Nullable ViewController<?> findRoot (View view) {
