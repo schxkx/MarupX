@@ -1853,6 +1853,37 @@ public class SettingsController extends ViewController<Void> implements
       addMarupXMenuDivider(panel, density);
     }
 
+    if (category == 2 && Settings.instance().chatFoldersEnabled()) {
+      android.widget.Button folders = new android.widget.Button(ctx);
+      folders.setText("Chat folders · manage and organize ›");
+      folders.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(folders, density);
+      folders.setOnClickListener(v -> {
+        dialog.dismiss();
+        navigateTo(new SettingsFoldersController(context, tdlib));
+      });
+      panel.addView(folders);
+      addMarupXMenuDivider(panel, density);
+      android.widget.Switch mini = new android.widget.Switch(ctx);
+      mini.setText("Mini folders · icons only");
+      mini.setTextColor(0xffe6edef);
+      mini.setChecked(tdlib.settings().chatFolderStyle() == org.thunderdog.challegram.telegram.ChatFolderStyle.ICON_ONLY);
+      mini.setOnCheckedChangeListener((v, checked) -> tdlib.settings().setChatFolderStyle(checked ?
+        org.thunderdog.challegram.telegram.ChatFolderStyle.ICON_ONLY :
+        org.thunderdog.challegram.telegram.ChatFolderStyle.LABEL_AND_ICON));
+      panel.addView(mini);
+      addMarupXMenuDivider(panel, density);
+      android.widget.Switch mutedBadges = new android.widget.Switch(ctx);
+      mutedBadges.setText("Folder badges · count muted chats");
+      mutedBadges.setTextColor(0xffe6edef);
+      mutedBadges.setChecked((tdlib.settings().getChatFolderBadgeFlags() & Settings.BADGE_FLAG_MUTED) != 0);
+      mutedBadges.setOnCheckedChangeListener((v, checked) -> {
+        int flags = tdlib.settings().getChatFolderBadgeFlags();
+        tdlib.settings().setChatFolderBadgeFlags(checked ? flags | Settings.BADGE_FLAG_MUTED : flags & ~Settings.BADGE_FLAG_MUTED);
+      });
+      panel.addView(mutedBadges);
+      addMarupXMenuDivider(panel, density);
+    }
     if (category == 9) {
       android.widget.Button saved = new android.widget.Button(ctx);
       saved.setText("Message bookmarks ›");
