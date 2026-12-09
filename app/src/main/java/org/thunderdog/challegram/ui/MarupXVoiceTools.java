@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 /** Local audio editor. No network or microphone permissions required. */
 final class MarupXVoiceTools {
   interface Send { void accept(File file, int duration); }
-  private static final long LIMIT = 12L * 1024 * 1024;
+  private static final long LIMIT = 60L * 1024 * 1024;
   static void open(Context context, Uri uri, Send send) {
     LinearLayout panel = new LinearLayout(context);
     panel.setOrientation(LinearLayout.VERTICAL);
