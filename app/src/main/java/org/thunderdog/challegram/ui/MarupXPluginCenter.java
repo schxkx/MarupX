@@ -247,6 +247,19 @@ final class MarupXPluginCenter {
         .setMessage("Last error: " + store(context).getString("last_error", "None") + "\nLast action: " + store(context).getString("last_run", "None"))
         .setNeutralButton("Clear", (d,w) -> store(context).edit().remove("last_error").remove("last_run").apply())
         .setPositiveButton("OK", null).show());
+      button(context, panel, "Runtime history", () -> {
+        StringBuilder history = new StringBuilder();
+        try {
+          JSONArray entries = new JSONArray(store(context).getString("runtime_log", "[]"));
+          for (int j=entries.length()-1;j>=0;j--) history.append(entries.optString(j)).append("\n\n");
+        } catch (JSONException ignored) {}
+        new AlertDialog.Builder(context).setTitle("Runtime history · last 50 events")
+          .setMessage(history.length()==0?"No runtime events.":history.toString())
+          .setNeutralButton("Clear",(d,w)->store(context).edit().remove("runtime_log").apply())
+          .setPositiveButton("OK",null).show();
+      });
+      button(context, panel, "Layout SDK example", () -> importText(context, tdlib, dialog, back,
+        "{\"api\":1,\"id\":\"layout.demo\",\"name\":\"Layout demo\",\"button\":\"Open layout\",\"action\":\"run_ui\",\"text\":\"return {title:'Layout',text:'Native controls',elements:[{type:'heading',text:'Progress'},{type:'progress',value:75},{type:'divider'},{type:'text',text:'Example'}],buttons:[]};\"}"));
       button(context, panel, "Plugin permissions", () -> {
         JSONArray plugins = installed(context);
         StringBuilder report = new StringBuilder();
