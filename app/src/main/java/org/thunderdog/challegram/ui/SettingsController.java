@@ -1383,6 +1383,17 @@ public class SettingsController extends ViewController<Void> implements
       new android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)));
   }
 
+  private static void addMarupXSection (android.widget.LinearLayout panel, String label, float density) {
+    android.widget.TextView title = new android.widget.TextView(panel.getContext());
+    title.setText(label);
+    title.setTextColor(0xff9aa7ad);
+    title.setTextSize(12f);
+    title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+    title.setLetterSpacing(0.06f);
+    title.setPadding(Math.round(16f * density), Math.round(20f * density), Math.round(16f * density), Math.round(8f * density));
+    panel.addView(title);
+  }
+
   private static void addMarupXMenuDivider (android.widget.LinearLayout panel, float density) {
     android.view.View divider = new android.view.View(panel.getContext());
     divider.setBackgroundColor(0xff08090a);
@@ -1438,6 +1449,14 @@ public class SettingsController extends ViewController<Void> implements
     heading.setPadding(pad, pad, pad, pad * 2);
     heading.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
     panel.addView(heading);
+    if (category < 0) {
+      android.widget.TextView subtitle = new android.widget.TextView(ctx);
+      subtitle.setText("Make Telegram yours");
+      subtitle.setTextSize(14f);
+      subtitle.setTextColor(0xff9aa7ad);
+      subtitle.setPadding(pad, 0, pad, pad);
+      panel.addView(subtitle);
+    }
 
     String[] labels = {"Protect recent app preview (Android 13+)", "Hide typing", "Hide online status", "Suppress automatic reads · private chats", "Performance · reduce animations", "Show user and chat IDs", "Mask my phone number", "Quick translation", "Large emoji", "Autoplay GIFs", "Send messages with Enter", "Hide keyboard on chat scroll", "Preview chats on long press", "Group media into albums", "Remember album preference", "Separate media tab", "Follow system chat font scale", "Send silently by default", "Hide unread reaction shortcut", "Swipe to share", "Swipe to reply", "Start video messages with rear camera", "Save edited media to gallery", "Use system fonts (restart required)", "Confirm outgoing calls", "Custom vibrations", "Open links in app browser", "High quality video messages", "Suppress automatic reads · groups", "Suppress automatic reads · channels", "Select part of message text", "Hide Share action", "Hide Translate action", "Group profile & forum topic shortcuts", "Hide Reply action", "Hide Copy link action", "Hide Pin / Unpin action", "Hide Edit action", "Message details", "Local message bookmarks", "Hide camera shortcut", "Hide scheduled messages shortcut", "Hide bot commands shortcut", "Hide View replies / thread action", "Hide message statistics action", "Hide Open sticker set action", "Hide Save file / GIF action", "Enable local chat notes", "Read up to selected message (risk)", "Reuse text as draft", "Copy message and chat IDs"};
     String[] keys = {"chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads"};
@@ -1493,6 +1512,7 @@ public class SettingsController extends ViewController<Void> implements
       });
       panel.addView(search);
       addMarupXMenuDivider(panel, density);
+      addMarupXSection(panel, "PERSONALIZATION", density);
       android.widget.Button menuAppearance = new android.widget.Button(ctx);
       menuAppearance.setText("Menu appearance  ›");
       menuAppearance.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_preferences), null, null, null);
@@ -1510,6 +1530,7 @@ public class SettingsController extends ViewController<Void> implements
       if (menuPrefs.getBoolean("alphabetical", false)) {
         java.util.Collections.sort(menuOrder, (left, right) -> categories[left].compareToIgnoreCase(categories[right]));
       }
+      addMarupXSection(panel, "SETTINGS", density);
       for (int index : menuOrder) {
         final int destination = index;
         android.widget.Button entry = new android.widget.Button(ctx);
@@ -1529,6 +1550,7 @@ public class SettingsController extends ViewController<Void> implements
       }
     }
     if (category < 0) {
+      addMarupXSection(panel, "EXTENSIONS", density);
       android.widget.Button plugins = new android.widget.Button(ctx);
       plugins.setText("Plugin Center  ›");
       plugins.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_manage), null, null, null);
@@ -1543,6 +1565,7 @@ public class SettingsController extends ViewController<Void> implements
       panel.addView(plugins);
       addMarupXMenuDivider(panel, density);
     }
+    if (category >= 0 && category != 12) addMarupXSection(panel, "OPTIONS", density);
     for (int index = 0; index < labels.length; index++) {
       if (category < 0 || categoryIds[index] != category) continue;
       final int option = index;
@@ -1780,10 +1803,10 @@ public class SettingsController extends ViewController<Void> implements
     }
     android.widget.TextView footer = new android.widget.TextView(ctx);
     footer.setText("Developed by @marup");
-    footer.setTextColor(0xff91a9bc);
+    footer.setTextColor(0xff87949b);
     footer.setGravity(android.view.Gravity.CENTER);
     footer.setTextSize(12f);
-    footer.setPadding(0, pad, 0, 0);
+    footer.setPadding(0, pad * 2, 0, pad);
     panel.addView(footer);
     for (int i = 0; i < panel.getChildCount(); i++) {
       android.view.View child = panel.getChildAt(i);
