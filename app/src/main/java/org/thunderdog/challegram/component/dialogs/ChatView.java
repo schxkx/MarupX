@@ -573,6 +573,9 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
     return false;
   }
 
+  private final Paint marupxGlassPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+  private final RectF marupxGlassRect = new RectF();
+
   @Override
   protected void onDraw (Canvas c) {
     if (chat == null) {
@@ -586,6 +589,20 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
 
     if (isDragging) {
       c.drawColor(ColorUtils.alphaColor(.8f, Theme.fillingColor()));
+    }
+
+    if (Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b) {
+      float selected = Math.max(isPressed() ? .65f : 0f, isSelected.getFloatValue());
+      if (selected > 0f) {
+        marupxGlassRect.set(Screen.dp(3f), Screen.dp(2f), viewWidth - Screen.dp(3f), getHeight() - Screen.dp(2f));
+        marupxGlassPaint.setStyle(Paint.Style.FILL);
+        marupxGlassPaint.setColor(ColorUtils.alphaColor(selected, 0xff69202a));
+        c.drawRoundRect(marupxGlassRect, Screen.dp(12f), Screen.dp(12f), marupxGlassPaint);
+        marupxGlassPaint.setStyle(Paint.Style.STROKE);
+        marupxGlassPaint.setStrokeWidth(Screen.dp(1f));
+        marupxGlassPaint.setColor(ColorUtils.alphaColor(selected, 0xffb55b64));
+        c.drawRoundRect(marupxGlassRect, Screen.dp(12f), Screen.dp(12f), marupxGlassPaint);
+      }
     }
 
     c.drawText(chat.getTime(), (rtl ? viewWidth - chat.getTimeLeft() - chat.getTimeWidth() : chat.getTimeLeft()), getTitleTop(chatListMode), timePaint);
@@ -786,6 +803,13 @@ public class ChatView extends BaseView implements TdlibSettingsManager.Preferenc
       avatarReceiver.drawPlaceholder(c);
     }
     avatarReceiver.draw(c);
+    if (Theme.fillingColor() == 0xff0b0e13 || Theme.fillingColor() == 0xff20242b) {
+      float radius = getAvatarSize(chatListMode) / 2f;
+      marupxGlassPaint.setStyle(Paint.Style.STROKE);
+      marupxGlassPaint.setStrokeWidth(Screen.dp(1f));
+      marupxGlassPaint.setColor(0xff77747c);
+      c.drawCircle(getAvatarLeft(chatListMode) + radius, getAvatarTop(chatListMode) + radius, radius - Screen.dp(.5f), marupxGlassPaint);
+    }
 
     DrawAlgorithms.drawIcon(c, avatarReceiver, 315f, chat.getScheduleAnimator().getFloatValue(), Theme.fillingColor(), getSparseDrawable(R.drawable.baseline_watch_later_10, ColorId.badgeMuted), PorterDuffPaint.get(ColorId.badgeMuted, chat.getScheduleAnimator().getFloatValue()));
     DrawAlgorithms.drawSimplestCheckBox(c, avatarReceiver, isSelected.getFloatValue());
