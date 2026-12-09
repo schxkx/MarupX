@@ -10766,7 +10766,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           final TdApi.InputMessageReplyTo replyTo = reply != null ? reply.toInputMessageReply() : null;
           final TdApi.MessageTopic topic = getMessageTopicId(reply);
           final TdApi.MessageSendOptions options = Td.newSendOptions(getInputSuggestedPostInfo(reply), obtainSilentMode());
-          tdlib.sendMessage(target, topic, replyTo, options, new TdApi.InputMessageVoiceNote(new TdApi.InputFileLocal(file.getAbsolutePath()), duration, new byte[0], null, null));
+          tdlib.sendMessage(target, topic, replyTo, options, new TdApi.InputMessageVoiceNote(new TdApi.InputVoiceNote(new TdApi.InputFileLocal(file.getAbsolutePath()), duration, new byte[0]), null, null));
         });
         break;
       }
