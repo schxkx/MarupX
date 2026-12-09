@@ -1981,6 +1981,18 @@ public class SettingsController extends ViewController<Void> implements
       addMarupXMenuDivider(panel, density);
     }
     if (category == 4) {
+      android.widget.Button wallpaper = new android.widget.Button(ctx);
+      wallpaper.setText("Chat wallpaper ›");
+      wallpaper.setTextColor(0xffe6edef);
+      styleMarupXMenuRow(wallpaper, density);
+      wallpaper.setOnClickListener(v -> {
+        dialog.dismiss();
+        MessagesController controller = new MessagesController(context, tdlib);
+        controller.setArguments(new MessagesController.Arguments(MessagesController.PREVIEW_MODE_WALLPAPER, null, null));
+        navigateTo(controller);
+      });
+      panel.addView(wallpaper);
+      addMarupXMenuDivider(panel, density);
       android.widget.Button glass = new android.widget.Button(ctx);
       glass.setText("Liquid Neon Glass · Design controls");
       glass.setAllCaps(false);
