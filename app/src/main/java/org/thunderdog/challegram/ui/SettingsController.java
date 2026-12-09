@@ -1422,7 +1422,7 @@ public class SettingsController extends ViewController<Void> implements
     button.setElevation(0f);
     button.setBackground(new android.graphics.drawable.RippleDrawable(
       android.content.res.ColorStateList.valueOf(0x2232fce2),
-      new android.graphics.drawable.ColorDrawable(0xff111416),
+      new android.graphics.drawable.ColorDrawable(0xb3111416),
       new android.graphics.drawable.ColorDrawable(android.graphics.Color.WHITE)));
   }
 
@@ -1553,6 +1553,12 @@ public class SettingsController extends ViewController<Void> implements
     toolbar.addView(heading, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
     page.addView(toolbar, new android.widget.LinearLayout.LayoutParams(-1, Math.round(56f * density)));
     page.addView(scroll, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
+    android.widget.FrameLayout artworkPage = new android.widget.FrameLayout(ctx);
+    artworkPage.setBackgroundColor(0xff08090a);
+    MarupXLoginArtwork.apply(artworkPage);
+    page.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+    scroll.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+    artworkPage.addView(page, new android.widget.FrameLayout.LayoutParams(-1, -1));
     if (category < 0) {
       android.widget.TextView subtitle = new android.widget.TextView(ctx);
       subtitle.setText("Make Telegram yours");
@@ -1819,7 +1825,7 @@ public class SettingsController extends ViewController<Void> implements
         }
       });
       toggle.setPadding(pad, Math.round(4f * density), pad, Math.round(4f * density));
-      toggle.setBackgroundColor(0xff111416);
+      toggle.setBackgroundColor(0xb3111416);
       panel.addView(toggle);
       addMarupXMenuDivider(panel, density);
     }
@@ -1870,7 +1876,7 @@ public class SettingsController extends ViewController<Void> implements
           if (button.isChecked() != marupxNativeFlag(nativeOption)) button.setChecked(marupxNativeFlag(nativeOption));
         });
         toggle.setPadding(pad, Math.round(4f * density), pad, Math.round(4f * density));
-      toggle.setBackgroundColor(0xff111416);
+      toggle.setBackgroundColor(0xb3111416);
       panel.addView(toggle);
       addMarupXMenuDivider(panel, density);
       }
@@ -1939,7 +1945,7 @@ public class SettingsController extends ViewController<Void> implements
       }
     }
     dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-    dialog.setContentView(page);
+    dialog.setContentView(artworkPage);
     panel.requestFocus();
     if (category >= 0) dialog.setOnCancelListener(d -> showMarupXSettings(view, -1));
     dialog.show();
