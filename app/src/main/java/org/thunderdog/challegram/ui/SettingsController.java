@@ -1378,7 +1378,7 @@ public class SettingsController extends ViewController<Void> implements
           android.graphics.Path p = new android.graphics.Path();
           p.moveTo(2, 12); p.quadTo(12, -1, 22, 12); p.quadTo(12, 25, 2, 12);
           canvas.drawPath(p, paint); canvas.drawCircle(12, 12, 3, paint);
-        } else if (resource == android.R.drawable.ic_menu_camera || resource == android.R.drawable.ic_menu_gallery) {
+        } else if (resource == android.R.drawable.ic_menu_camera) {
           canvas.drawRoundRect(3, 5, 21, 19, 3, 3, paint); canvas.drawCircle(12, 12, 4, paint);
         } else if (resource == android.R.drawable.ic_menu_myplaces) {
           canvas.drawCircle(12, 7, 4, paint); canvas.drawArc(4, 13, 20, 25, 180, 180, false, paint);
@@ -1386,6 +1386,27 @@ public class SettingsController extends ViewController<Void> implements
           android.graphics.Path p = new android.graphics.Path();
           p.moveTo(3, 4); p.lineTo(21, 12); p.lineTo(3, 20); p.lineTo(7, 12); p.close();
           canvas.drawPath(p, paint); canvas.drawLine(7, 12, 21, 12, paint);
+        } else if (resource == android.R.drawable.ic_menu_edit) {
+          canvas.drawLine(4, 20, 8, 19, paint); canvas.drawLine(8, 19, 20, 7, paint);
+          canvas.drawLine(20, 7, 17, 4, paint); canvas.drawLine(17, 4, 5, 16, paint); canvas.drawLine(5, 16, 4, 20, paint);
+        } else if (resource == android.R.drawable.ic_menu_manage || resource == android.R.drawable.ic_menu_preferences) {
+          for (int i = 0; i < 3; i++) {
+            float y = 5 + i * 7, x = i == 1 ? 15 : 9;
+            canvas.drawLine(3, y, x - 2, y, paint); canvas.drawCircle(x, y, 2, paint); canvas.drawLine(x + 2, y, 21, y, paint);
+          }
+        } else if (resource == android.R.drawable.ic_menu_call) {
+          android.graphics.Path p = new android.graphics.Path();
+          p.moveTo(5, 3); p.lineTo(9, 7); p.lineTo(7, 10); p.quadTo(10, 15, 14, 17); p.lineTo(17, 14); p.lineTo(21, 18); p.quadTo(19, 23, 14, 21); p.quadTo(3, 16, 3, 7); p.close(); canvas.drawPath(p, paint);
+        } else if (resource == android.R.drawable.ic_menu_sort_by_size) {
+          canvas.drawCircle(9, 7, 3, paint); canvas.drawCircle(17, 8, 2.5f, paint);
+          canvas.drawArc(2, 13, 16, 25, 180, 180, false, paint); canvas.drawArc(14, 14, 23, 24, 180, 180, false, paint);
+        } else if (resource == android.R.drawable.ic_menu_more) {
+          canvas.drawCircle(5, 12, 1, paint); canvas.drawCircle(12, 12, 1, paint); canvas.drawCircle(19, 12, 1, paint);
+        } else if (resource == android.R.drawable.ic_menu_save) {
+          canvas.drawRoundRect(3, 3, 21, 21, 2, 2, paint); canvas.drawRect(7, 3, 17, 9, paint); canvas.drawRect(7, 14, 17, 21, paint);
+        } else if (resource == android.R.drawable.ic_menu_gallery) {
+          canvas.drawRoundRect(3, 4, 21, 20, 2, 2, paint); canvas.drawCircle(8, 9, 2, paint);
+          canvas.drawLine(4, 18, 12, 11, paint); canvas.drawLine(12, 11, 20, 18, paint);
         } else {
           canvas.drawRoundRect(3, 4, 21, 20, 4, 4, paint);
           for (int i = 0; i < 3; i++) {
@@ -1449,7 +1470,7 @@ public class SettingsController extends ViewController<Void> implements
     String[] labels = {"AMOLED black menu", "Compact menu rows", "Larger menu text", "Sort categories alphabetically"};
     String[] keys = {"amoled", "compact", "large_text", "alphabetical"};
     boolean[] values = new boolean[keys.length];
-    for (int i = 0; i < keys.length; i++) values[i] = prefs.getBoolean(keys[i], i == 1);
+    for (int i = 0; i < keys.length; i++) values[i] = prefs.getBoolean(keys[i], i == 0 || i == 1);
     float density = ctx.getResources().getDisplayMetrics().density;
     int pad = Math.round(16f * density);
     android.app.Dialog dialog = new android.app.Dialog(ctx);
@@ -1542,7 +1563,7 @@ public class SettingsController extends ViewController<Void> implements
     toolbar.setGravity(android.view.Gravity.CENTER_VERTICAL);
     toolbar.setBackgroundColor(0xff111416);
     android.widget.Button back = new android.widget.Button(ctx);
-    back.setText("‹");
+    back.setText("←");
     back.setTextSize(32f);
     back.setTextColor(0xfff0f8ff);
     back.setContentDescription("Back");
