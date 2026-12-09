@@ -1671,9 +1671,7 @@ public class SettingsController extends ViewController<Void> implements
       search.setCompoundDrawablesRelative(marupxRowIcon(ctx, android.R.drawable.ic_menu_search), null, null, null);
       search.setCompoundDrawablePadding(pad);
       search.setPadding(pad, pad, pad, pad);
-      android.graphics.drawable.GradientDrawable searchSurface = new android.graphics.drawable.GradientDrawable();
-      searchSurface.setColor(0xb3111416);
-      searchSurface.setCornerRadius(18f * density);
+      android.graphics.drawable.GradientDrawable searchSurface = org.thunderdog.challegram.theme.MarupXGlass.surface(density, 18f, true);
       search.setBackground(searchSurface);
       panel.addView(search);
       android.widget.LinearLayout results = new android.widget.LinearLayout(ctx);
