@@ -1338,7 +1338,7 @@ public class SettingsController extends ViewController<Void> implements
 
   // Back up only explicit booleans; never accounts, sessions, messages, notes or scripts.
   private static final String[] MARUPX_BACKUP_KEYS = {
-    "chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads", "show_peer_ids",
+    "chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads", "show_peer_ids", "ghost_hide_all_activity", "ghost_hide_sticker_activity",
     "silent_send_default", "hide_reaction_shortcut", "ghost_hide_reads_groups", "ghost_hide_reads_channels",
     "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools",
     "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit",
@@ -2070,7 +2070,22 @@ public class SettingsController extends ViewController<Void> implements
     notice.setTextColor(0xffc2d4e4);
     notice.setTextSize(12f);
     notice.setPadding(0, pad / 2, 0, pad);
-    if (category == 1) panel.addView(notice);
+    if (category == 1) {
+      String[] activityKeys = {"ghost_hide_all_activity", "ghost_hide_sticker_activity"};
+      String[] activityLabels = {"Suppress all outgoing chat activity indicators", "Hide sticker choosing activity"};
+      for (int i = 0; i < activityKeys.length; i++) {
+        final String key = activityKeys[i];
+        android.widget.Switch activity = new android.widget.Switch(ctx);
+        activity.setText(activityLabels[i]);
+        activity.setTextColor(0xfff0f8ff);
+        activity.setPadding(pad, pad, pad, pad);
+        activity.setThumbTintList(tint);
+        activity.setChecked(prefs.getBoolean(key, false));
+        activity.setOnCheckedChangeListener((button, checked) -> prefs.edit().putBoolean(key, checked).apply());
+        panel.addView(activity);
+      }
+      panel.addView(notice);
+    }
 
     String[] links = {"Theme Editor", "Interface options", "Telegram privacy", category < 0 ? "Done" : "Back to MarupX"};
     for (int index = 0; index < links.length; index++) {
