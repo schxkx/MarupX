@@ -1338,7 +1338,7 @@ public class SettingsController extends ViewController<Void> implements
 
   // Back up only explicit booleans; never accounts, sessions, messages, notes or scripts.
   private static final String[] MARUPX_BACKUP_KEYS = {
-    "chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads",
+    "chat_preview_privacy", "ghost_hide_typing", "ghost_hide_online", "ghost_hide_reads", "show_peer_ids",
     "silent_send_default", "hide_reaction_shortcut", "ghost_hide_reads_groups", "ghost_hide_reads_channels",
     "message_select_text", "message_hide_share", "message_hide_translate", "message_group_tools",
     "message_hide_reply", "message_hide_link", "message_hide_pin", "message_hide_edit",
@@ -1697,7 +1697,7 @@ public class SettingsController extends ViewController<Void> implements
               names.add(categories[categoryIds[i]] + " / " + labels[i]); destinations.add(categoryIds[i]);
             }
           }
-          String[] extra = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center", "Chat folders", "Mini folders", "Folder badges", "Sticker & emoji manager", "Global GIF search", "Advanced global message search", "Time format", "Chat wallpaper", "Liquid Neon Glass"};
+          String[] extra = {"Use system emoji", "Large reactions in chats", "Large reactions in channels", "Prefer video messages", "Message bookmarks", "Plugin Center", "Chat folders", "Mini folders", "Folder badges", "Sticker & emoji manager", "Global GIF search", "Advanced global message search", "Time format", "Chat wallpaper", "Red Liquid Glass"};
           int[] extraDest = {4,4,4,7,9,-2,2,2,2,3,3,9,4,4,4};
           for (int i = 0; i < extra.length; i++) {
             if (extra[i].toLowerCase(java.util.Locale.ROOT).contains(q)) {
@@ -1783,7 +1783,7 @@ public class SettingsController extends ViewController<Void> implements
       toggle.setTextSize(15f);
       toggle.setTextColor(0xfff0f8ff);
       toggle.setThumbTintList(tint);
-      toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}}, new int[] {0xff245e58, 0xff343b40}));
+      toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}}, new int[] {0xff69202a, 0xff343b40}));
       toggle.setMinHeight(Math.round(48f * density));
       toggle.setSwitchPadding(Math.round(12f * density));
       switch (index) {
@@ -1909,6 +1909,10 @@ public class SettingsController extends ViewController<Void> implements
           }
         }
       });
+      if (option == 0 && android.os.Build.VERSION.SDK_INT < 33) {
+        toggle.setEnabled(false);
+        toggle.setText(labels[index] + " · unavailable on this Android version");
+      }
       toggle.setPadding(pad, Math.round(4f * density), pad, Math.round(4f * density));
       toggle.setBackgroundColor(0xb3111416);
       panel.addView(toggle);
@@ -2008,7 +2012,7 @@ public class SettingsController extends ViewController<Void> implements
       panel.addView(wallpaper);
       addMarupXMenuDivider(panel, density);
       android.widget.Button glass = new android.widget.Button(ctx);
-      glass.setText("Liquid Neon Glass · Design controls");
+      glass.setText("Red Liquid Glass · Design controls");
       glass.setAllCaps(false);
       glass.setTextColor(0xffe6edef);
       styleMarupXMenuRow(glass, density);
@@ -2028,7 +2032,7 @@ public class SettingsController extends ViewController<Void> implements
         toggle.setTextColor(0xfff0f8ff);
         toggle.setTextSize(15f);
         toggle.setThumbTintList(tint);
-        toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}}, new int[] {0xff245e58, 0xff343b40}));
+        toggle.setTrackTintList(new android.content.res.ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}}, new int[] {0xff69202a, 0xff343b40}));
         toggle.setMinHeight(Math.round(48f * density));
         toggle.setChecked(marupxNativeFlag(nativeOption));
         toggle.setOnCheckedChangeListener((button, checked) -> {
