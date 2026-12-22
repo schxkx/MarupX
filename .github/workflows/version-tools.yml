@@ -1,0 +1,28 @@
+name: Version tool tests
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/version_bump.sh'
+      - 'tests/test_version_bump.py'
+      - '.github/workflows/version-tools.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/version_bump.sh'
+      - 'tests/test_version_bump.py'
+      - '.github/workflows/version-tools.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: bash -n scripts/version_bump.sh
+      - run: python -m unittest discover -s tests -p 'test_version_bump.py' -v
